@@ -1,25 +1,22 @@
 /* Drawing a theme as St actors.
  *
- * ARCHITECTURE NOTE. A theme is absolutely-positioned pixel layers, which maps
- * onto either a single cairo surface (as tools/preview.py does) or a tree of St
- * actors. This takes the actor tree, because St.Button brings hover and press
- * states and input handling for free - which themes declare and would otherwise
- * need hand-rolled hit testing - and because an exception in a cairo repaint
- * handler fires every frame, where a bad actor is inert.
+ * A theme is absolutely positioned pixel layers, which could be painted onto
+ * one cairo surface (as tools/preview.py does) or built as a tree of St
+ * actors. This builds actors: St.Button gives the hover and press states that
+ * themes declare, along with input handling, and an exception while building
+ * an actor happens once, where one in a cairo repaint handler would happen on
+ * every frame.
  *
- * The cost is the effects. round turned out to be free - St applies CSS
- * border-radius to a background image - and mask turned out not to need St at
- * all: the cut is done to the pixels before St ever sees them, in Theme.masked.
- * reflect has no St equivalent and is still unimplemented. If it turns out to
- * matter, those layers, and only those, can become St.DrawingArea children.
- * Everything the format knows how to say stays behind this one file, so that
- * swap does not spread.
+ * St covers round with CSS border-radius on the background image, and
+ * Theme.masked cuts mask into the pixels before St sees them. reflect has no
+ * St equivalent and is not drawn; if it is ever needed, those layers alone can
+ * become St.DrawingArea children without the rest of this file changing.
  */
 
 import Clutter from 'gi://Clutter';
-import GObject from 'gi://GObject';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as Theme from './theme.js';
@@ -50,10 +47,9 @@ function backgroundStyle(path) {
     return path ? `background-image: url("file://${path}"); background-size: contain;` : '';
 }
 
-/* round= is how a theme makes a square cover circular - Monocle sets 73 on a
- * 146px cover to fill its lens - and St applies border-radius to the background
- * image, so the format's most-used effect costs one declaration rather than the
- * St.DrawingArea this file's header budgeted for. */
+/* round= is how a theme makes a square cover circular (Monocle sets 73 on a
+ * 146px cover to fill its lens). St applies border-radius to the background
+ * image, so this one declaration is all it takes. */
 function roundStyle(radius) {
     return radius ? `border-radius: ${radius}px;` : '';
 }
@@ -166,8 +162,8 @@ export const PlatterWidget = GObject.registerClass({
                 style: `${fontStyle(layer.font, this._scale)} color: ${cssColour(layer.color)}; ${shadow}`,
             });
             label.clutter_text.set_line_wrap(!!layer.wrap);
-            label.clutter_text.set_ellipsize(
-                layer.overflow?.mode?.startsWith('ellipsize') ? 3 /* END */ : 0 /* NONE */);
+            label.clutter_text.set_ellipsize(layer.overflow?.mode?.startsWith('ellipsize')
+                ? Pango.EllipsizeMode.END : Pango.EllipsizeMode.NONE);
             if (layer.align)
                 label.clutter_text.set_x_align({
                     left: Clutter.ActorAlign.START,
@@ -380,10 +376,9 @@ export const PlatterWidget = GObject.registerClass({
 
     _paintButton(button) {
         const def = button._states.default || {};
-        // A theme's "playing" state is a per-field override of "default", not a
-        // replacement - many ported themes declare it as {normal: null, ...} to
-        // mean "no distinct look while playing, keep showing the default icon",
-        // and picking the object wholesale painted that null as no icon at all.
+        // A theme's "playing" state overrides "default" field by field. Many
+        // ported themes declare it as {normal: null, ...}, meaning no distinct
+        // look while playing, so a missing field falls back to the default.
         const playing = button._action === 'play_pause' && this._playing
             ? button._states.playing : null;
         const pick = field => (playing && playing[field]) || def[field];

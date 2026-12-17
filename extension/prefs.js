@@ -1,11 +1,11 @@
 /* Platter preferences. */
 
 import Adw from 'gi://Adw';
-import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {ExtensionPreferences, gettext as _} from
+import {ExtensionPreferences, gettext as _, ngettext} from
     'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import * as Theme from './lib/theme.js';
@@ -41,8 +41,8 @@ export default class PlatterPreferences extends ExtensionPreferences {
         const row = new Adw.ComboRow({title: _('Theme')});
         group.add(row);
 
-        // Twenty-six names in a dropdown tell you nothing about what you are
-        // choosing. Every theme ships a small preview for exactly this.
+        // A theme's name says little about how it looks, so the selected
+        // theme's preview is shown under the list.
         this._preview = new Gtk.Picture({
             content_fit: Gtk.ContentFit.CONTAIN,
             height_request: 190,
@@ -76,8 +76,10 @@ export default class PlatterPreferences extends ExtensionPreferences {
 
         const look = new Adw.PreferencesGroup({title: _('Appearance')});
         page.add(look);
-        look.add(this._spin(settings, 'scale', _('Scale'), 0.25, 4, 0.05));
-        look.add(this._spin(settings, 'opacity', _('Opacity'), 0.1, 1, 0.05));
+        look.add(this._spin(settings, 'scale', _('Scale'),
+            {lower: 0.25, upper: 4, step: 0.05, digits: 2}));
+        look.add(this._spin(settings, 'opacity', _('Opacity'),
+            {lower: 0.1, upper: 1, step: 0.05, digits: 2}));
         return page;
     }
 
@@ -182,7 +184,7 @@ export default class PlatterPreferences extends ExtensionPreferences {
         }
         if (this._closed)
             return;
-        status.set_subtitle(Import.summarise(result));
+        status.set_subtitle(summarise(result));
 
         if (!result.installed.length)
             return;
@@ -205,9 +207,9 @@ export default class PlatterPreferences extends ExtensionPreferences {
     _showPreview(theme) {
         if (!this._preview)
             return;
-        // thumbnail.jpg is what the bundle carries; a checkout also still has
-        // the author's full-size screenshot, which is better to look at when
-        // it is there.
+        // Bundled themes carry only thumbnail.jpg. A theme converted or
+        // copied in on this machine keeps its full-size screenshot or
+        // preview, which is better to look at.
         for (const name of ['screenshot.png', 'screenshot.jpg', 'thumbnail.jpg',
             'preview.png']) {
             const path = GLib.build_filenamev([theme.path, name]);
@@ -232,10 +234,9 @@ export default class PlatterPreferences extends ExtensionPreferences {
             model.append(`${theme.name}  (${theme.id})`);
 
         // A new model selects its first entry, and notify::selected cannot
-        // tell that from the user picking it, so opening the preferences
-        // saved the first theme in the list over the one in use, and the
-        // running widget switched to it. Nothing the list does while it is
-        // being filled is a choice.
+        // tell that from the user picking it. Without this guard, opening the
+        // preferences would save the first theme in the list over the one in
+        // use.
         const current = this._themes.findIndex(
             t => t.id === settings.get_string('theme'));
         this._filling = true;
@@ -281,10 +282,14 @@ export default class PlatterPreferences extends ExtensionPreferences {
                 placement.get_selected() === 1 ? 'floating' : 'desktop'));
         where.add(placement);
 
-        where.add(this._int(settings, 'monitor', _('Monitor'), -1, 8,
-            _('minus one follows the primary monitor')));
-        where.add(this._int(settings, 'position-x', _('Left offset'), 0, 10000, ''));
-        where.add(this._int(settings, 'position-y', _('Top offset'), 0, 10000, ''));
+        where.add(this._spin(settings, 'monitor', _('Monitor'), {
+            lower: -1, upper: 8,
+            subtitle: _('minus one follows the primary monitor'),
+        }));
+        where.add(this._spin(settings, 'position-x', _('Left offset'),
+            {lower: 0, upper: 10000}));
+        where.add(this._spin(settings, 'position-y', _('Top offset'),
+            {lower: 0, upper: 10000}));
 
         const locked = new Adw.SwitchRow({
             title: _('Lock in place'), subtitle: _('Stop the widget being dragged'),
@@ -319,22 +324,34 @@ export default class PlatterPreferences extends ExtensionPreferences {
         return page;
     }
 
-    _spin(settings, key, title, lower, upper, step) {
+    _spin(settings, key, title, {lower, upper, step = 1, digits = 0, subtitle = ''}) {
         const row = new Adw.SpinRow({
-            title,
+            title, subtitle, digits,
             adjustment: new Gtk.Adjustment({lower, upper, step_increment: step}),
-            digits: 2,
         });
         settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
         return row;
+    }
+}
+
+/** A one-line account of an import, for the status row. */
+function summarise({installed, failures}) {
+    const parts = [];
+    if (installed.length === 1) {
+        parts.push(_('Installed %s').format(installed[0].theme.name));
+    } else if (installed.length) {
+        parts.push(ngettext('Installed %d theme', 'Installed %d themes',
+            installed.length).format(installed.length));
     }
 
-    _int(settings, key, title, lower, upper, subtitle) {
-        const row = new Adw.SpinRow({
-            title, subtitle,
-            adjustment: new Gtk.Adjustment({lower, upper, step_increment: 1}),
-        });
-        settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
-        return row;
+    const lossy = installed.filter(r => !r.report.clean).length;
+    if (lossy) {
+        parts.push(ngettext('%d converted with losses, see port.json',
+            '%d converted with losses, see port.json', lossy).format(lossy));
     }
+    if (failures.length) {
+        parts.push(ngettext('%d could not be converted',
+            '%d could not be converted', failures.length).format(failures.length));
+    }
+    return parts.join('. ') || _('Nothing to import');
 }

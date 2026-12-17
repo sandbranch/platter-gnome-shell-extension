@@ -5,9 +5,9 @@
  * crash here takes the user's whole session with it.
  */
 
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import GdkPixbuf from 'gi://GdkPixbuf';
 import Rsvg from 'gi://Rsvg';
 import Cairo from 'cairo';
 
@@ -115,7 +115,7 @@ export async function load(path) {
 }
 
 /** Absolute path for an asset a layer names, or null if it is not there. */
-export function asset(theme, name) {
+function asset(theme, name) {
     if (!name)
         return null;
     const path = GLib.build_filenamev([theme.path, name]);
@@ -169,13 +169,14 @@ function isFresh(cachePath, sourcePath) {
 
 function rasterizeSvg(path, outPath, scale) {
     const handle = Rsvg.Handle.new_from_file(path);
-    const dim = handle.get_dimensions();
-    const w = Math.max(1, Math.round(dim.width * scale));
-    const h = Math.max(1, Math.round(dim.height * scale));
+    const [ok, width, height] = handle.get_intrinsic_size_in_pixels();
+    if (!ok)
+        throw new Error('the SVG gives no size in pixels');
+    const w = Math.max(1, Math.round(width * scale));
+    const h = Math.max(1, Math.round(height * scale));
     const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, w, h);
-    const cr = new Cairo.Context(surface);
-    cr.scale(w / dim.width, h / dim.height);
-    handle.render_cairo(cr);
+    handle.render_document(new Cairo.Context(surface),
+        new Rsvg.Rectangle({x: 0, y: 0, width: w, height: h}));
     surface.writeToPNG(outPath);
 }
 

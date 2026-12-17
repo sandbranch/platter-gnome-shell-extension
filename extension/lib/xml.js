@@ -21,7 +21,7 @@ const ENTITIES = {
 };
 
 /** Expand the entities the corpus actually uses, and leave the rest alone. */
-export function decode(text) {
+function decode(text) {
     return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (whole, body) => {
         if (body[0] === '#') {
             const code = body[1] === 'x' || body[1] === 'X'
@@ -147,8 +147,8 @@ export function parse(text) {
 
         if (reader.peek('<!--')) {
             reader.at += 4;
-            // until() runs to the end when there is no close, which made an
-            // unclosed comment quietly swallow the rest of the skin.
+            // until() runs to the end of the file when there is no close, so
+            // an unclosed comment would quietly swallow the rest of the skin.
             if (reader.text.indexOf('-->', reader.at) < 0)
                 throw new Error('a comment is never closed');
             reader.until('-->');

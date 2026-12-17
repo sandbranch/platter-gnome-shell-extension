@@ -4,16 +4,15 @@
  * nested, sometimes several themes to one file. GJS cannot read any of those:
  * there is no Archive typelib to depend on and Gio has no archive support.
  *
- * So this asks the system, which always has an extractor. Nothing is bundled
- * and nothing is downloaded; an ordinary command-line tool that is already
- * installed is run on a file the user chose, into a temporary directory.
- * When no extractor is present at all, the caller is told to unpack it by
- * hand - the widget can still import a plain folder, which is what a
- * double-click on the archive produces anyway.
+ * So this runs an extractor the system already has, on a file the user
+ * chose, into a temporary directory. Nothing is bundled and nothing is
+ * downloaded. When no extractor is installed, the caller is told to unpack
+ * the archive by hand: a plain folder imports just as well, and it is what
+ * double-clicking the archive produces anyway.
  */
 
-import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_utf8_finish');
 
@@ -75,7 +74,7 @@ export async function unpack(archive) {
             failures.push(`${extractor.binary}: ${e.message}`);
             // What a failed tool got out before giving up must not be
             // mistaken for the next tool's work.
-            empty(out);
+            empty(Gio.File.new_for_path(out));
         }
     }
     discard(out);
@@ -104,7 +103,7 @@ async function descend(directory, depth = 0) {
                     break;
                 } catch (e) {
                     // try the next tool that claims to read this
-                    empty(into);
+                    empty(Gio.File.new_for_path(into));
                 }
             }
         } catch (e) {
@@ -162,7 +161,7 @@ export async function unpackInside(directory) {
                 break;
             } catch (e) {
                 // a corrupt archive should not stop the others
-                empty(into);
+                empty(Gio.File.new_for_path(into));
             }
         }
     }

@@ -11,19 +11,16 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 
 const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
-/* The bus-name match rule wants the namespace without the trailing dot.
- * arg0namespace matches a name that either equals the namespace or continues
- * with a dot, so handing it the dotted prefix asked for names beginning
- * 'org.mpris.MediaPlayer2..' - nothing has ever been called that, so no
- * NameOwnerChanged ever arrived and a player started after login went unseen
- * until the extension was reloaded and re-listed the bus. */
+/* The bus-name match rule takes the namespace without the trailing dot:
+ * arg0namespace matches a name that equals the namespace or continues it
+ * with a dot. */
 const MPRIS_NAMESPACE = 'org.mpris.MediaPlayer2';
 const OBJECT_PATH = '/org/mpris/MediaPlayer2';
 const PLAYER_IFACE = 'org.mpris.MediaPlayer2.Player';
 const APP_IFACE = 'org.mpris.MediaPlayer2';
 
 /** One track's worth of fields, in the vocabulary the theme format binds to. */
-export const EMPTY_TRACK = {
+const EMPTY_TRACK = {
     title: '', artist: '', album: '', genre: '', track: '', year: '',
     length: '', position: '', player: '', artUrl: '', status: 'Stopped',
     lengthUs: 0, positionUs: 0, rating: 0, trackId: '',
@@ -91,9 +88,9 @@ export const PlayerWatcher = GObject.registerClass({
         this._preferred = '';
         this._current = null;
         this._pollId = 0;
-        // Discovery, proxy setup and position reads all answer later. One that
-        // answered after destroy() used to add a player and start a poll that
-        // nothing would ever stop, so every one of them is cancelled together.
+        // Discovery, proxy setup and D-Bus calls all answer later, possibly
+        // after destroy(). Cancelling them together keeps a late answer from
+        // adding a player or starting a poll that nothing would stop.
         this._cancellable = new Gio.Cancellable();
 
         this._bus = Gio.DBus.session;
@@ -124,9 +121,8 @@ export const PlayerWatcher = GObject.registerClass({
         this._pick();
     }
 
-    /** The chosen entry, looked up live rather than a point-in-time copy -
-     * a copy went stale the moment anything replaced entry.track without
-     * going through _pick() again. */
+    /** The chosen player's entry, looked up each time rather than kept, so
+     * it always carries the latest track. */
     _entry() {
         return this._current ? this._players.get(this._current) : null;
     }
@@ -167,9 +163,9 @@ export const PlayerWatcher = GObject.registerClass({
                     if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED) ||
                         this._players.get(busName) !== entry)
                         return;
-                    // Unlike _removePlayer, nothing else re-picks after this, so
-                    // a proxy that never resolves used to leave _current
-                    // pointing at an entry no longer in _players.
+                    // Nothing else re-picks after a failed proxy, so drop the
+                    // entry and pick again here, or _current would name a
+                    // player that is no longer in _players.
                     this._players.delete(busName);
                     this._pick();
                     return;
@@ -225,9 +221,9 @@ export const PlayerWatcher = GObject.registerClass({
     _pick() {
         let chosen = null;
         if (this._preferred) {
-            // Bus suffixes are the player's own capitalisation (Plexamp, VLC),
-            // and what gets stored is whatever the prefs list showed. Matching
-            // those case-sensitively made the setting quietly inert.
+            // Bus suffixes keep the player's own capitalisation (Plexamp, VLC)
+            // and the setting holds whatever the user typed, so the match
+            // ignores case.
             const want = this._preferred.toLowerCase();
             for (const busName of this._players.keys()) {
                 if (busName.slice(MPRIS_PREFIX.length).toLowerCase().startsWith(want))
@@ -235,11 +231,10 @@ export const PlayerWatcher = GObject.registerClass({
             }
         }
 
-        // Without a preferred player, stay on whoever is already chosen
-        // unless it disappeared or something else actually started playing -
-        // otherwise a player that pauses (rank frozen at its last "seen") can
-        // still lose the pick to some other idle player that merely ranks
-        // higher, flickering the widget between two things nobody is playing.
+        // Without a preferred player, stay on the current pick unless it has
+        // gone or something else is playing. A paused player's rank is frozen
+        // at its last "seen", so re-ranking idle players would flick the
+        // widget between two players nobody is playing.
         if (!chosen && this._current && this._players.has(this._current)) {
             const anyPlaying = [...this._players.values()].some(e => e.track.status === 'Playing');
             if (this._entry().track.status === 'Playing' || !anyPlaying)
@@ -276,11 +271,9 @@ export const PlayerWatcher = GObject.registerClass({
         }
     }
 
-    /* Position is the one MPRIS property declared never to signal a change, so
-     * GDBusProxy's cache holds whatever it read when the proxy was built and
-     * holds it forever. Reading the cache here meant the seekbar froze at
-     * wherever the track happened to be when the widget appeared. It has to be
-     * asked for over the wire, every tick, which is what the poll is for. */
+    /* Position is the one MPRIS property declared never to signal a change,
+     * so GDBusProxy's cache keeps whatever it read when the proxy was built.
+     * It has to be asked for over the wire on every tick. */
     _readPosition() {
         const busName = this._current;
         const entry = this._entry();
@@ -298,9 +291,8 @@ export const PlayerWatcher = GObject.registerClass({
                 } catch (e) {
                     return;   // withdrawn mid-poll; the next tick will retry
                 }
-                // The current pick may have moved on while this call was in
-                // flight - write the position onto whichever entry it was
-                // actually asked of, not whatever is chosen now.
+                // The pick may have moved on while this call was in flight,
+                // so the position goes to the player it was asked of.
                 const track = this._players.get(busName)?.track;
                 if (!track)
                     return;
@@ -380,14 +372,13 @@ export const PlayerWatcher = GObject.registerClass({
             log(`Platter: nothing to send ${method} to`);
             return;
         }
-        proxy.call(method, null, Gio.DBusCallFlags.NONE, -1, null, (p, res) => {
+        proxy.call(method, null, Gio.DBusCallFlags.NONE, -1, this._cancellable, (p, res) => {
             try {
                 p.call_finish(res);
             } catch (e) {
-                // A player refusing Next is still its own business, but saying
-                // nothing at all hid every reason a button could look alive and
-                // do nothing.
-                logError(e, `Platter: ${method} was refused`);
+                // Logged so that a button that does nothing leaves a reason.
+                if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                    logError(e, `Platter: ${method} was refused`);
             }
         });
     }

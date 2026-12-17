@@ -12,13 +12,12 @@
  */
 
 import GdkPixbuf from 'gi://GdkPixbuf';
-import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Rsvg from 'gi://Rsvg';
 
+import {FORMAT} from './theme.js';
 import * as XML from './xml.js';
-
-export const FORMAT = 'platter-theme/0';
 
 /* 1.7 dispatches text elements by node name. The last four are ours only
  * because the format has somewhere for them to land. */
@@ -57,14 +56,14 @@ const PANGO_OTHER = new Set(['small-caps', 'all-small-caps', 'condensed',
 const FONT_SUFFIXES = ['.ttf', '.otf', '.ttc', '.pfb', '.woff', '.woff2'];
 const IMAGE_SUFFIXES = ['.png', '.svg', '.jpg', '.jpeg', '.gif', '.bmp', '.xpm'];
 
-export function slug(text) {
+function slug(text) {
     const s = String(text || '').toLowerCase()
         .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     return s || 'theme';
 }
 
 /** An asset's own pixel size, the way 1.7 asks gdk-pixbuf for it. */
-export function measure(path) {
+function measure(path) {
     try {
         if (path.toLowerCase().endsWith('.svg')) {
             const handle = Rsvg.Handle.new_from_file(path);
@@ -140,8 +139,8 @@ function suffix(name) {
 
 /** Every regular file under `root`, as paths relative to it, depth first.
  * Links are not followed, to files or to folders: a folder linked to itself
- * (loop -> .) made one archive install some forty copies of its theme, and
- * two such links grew the walk past anything that would finish. */
+ * (loop -> .) would find the same theme again at every level, and two such
+ * links would keep the walk from finishing. */
 function walk(root, prefix = '', out = []) {
     let enumerator;
     try {
@@ -235,7 +234,7 @@ class Porter {
         if (tokens.length) {
             const size = Number.parseFloat(tokens[tokens.length - 1]);
             if (Number.isFinite(size) && /^[\d.]+$/.test(tokens[tokens.length - 1])) {
-                out.size = Number.isInteger(size) ? size : size;
+                out.size = size;
                 tokens = tokens.slice(0, -1);
             }
         }
@@ -368,6 +367,9 @@ class Porter {
                 this.report.lose(where, `display="${a.display}" is not a known mode`);
             }
         }
+        // reflect, like valign and a rating's hover, is kept even though the
+        // widget does not draw it yet, so a converted theme improves on its
+        // own once it does. docs/making-themes.md lists what is not drawn.
         if (a.reflect) {
             const reflection = this.reflect(a.reflect, where);
             if (reflection)
@@ -641,12 +643,11 @@ class Porter {
     /**
      * Parse, and then whatever it takes.
      *
-     * Themes are hand-written XML from people who were not thinking about XML,
-     * and one of them is not well-formed at all: GAIA 10 Rdio puts a bare "--"
-     * inside a comment as a horizontal rule, which XML forbids. 1.7 parsed with
-     * minidom, so that theme has never once loaded - it was broken the day it
-     * was uploaded and nobody ever said. Repairing it is the only way it renders
-     * at all, and each repair is recorded.
+     * Themes are hand-written XML, and one of them is not well-formed: GAIA
+     * 10 Rdio puts a bare "--" inside a comment as a horizontal rule, which
+     * XML forbids. 1.7 parsed with minidom, so it could not load that theme
+     * either. Repairing it is the only way it renders, and each repair is
+     * recorded.
      */
     parse() {
         try {

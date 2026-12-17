@@ -173,6 +173,7 @@ today. Worth knowing before you spend an evening on a reflection.
 | --- | --- | --- |
 | `reflect` | `image`, `artwork` | Not drawn (no St equivalent) |
 | `valign` | `text` | Not applied; `align` works |
+| `hover` | `rating` | Not drawn; the stars do not react to the pointer |
 | `overflow.mode: "scroll"` | `text` | Falls back to no ellipsis |
 
 ## Testing what you have made

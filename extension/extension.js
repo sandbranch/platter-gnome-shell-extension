@@ -1,9 +1,7 @@
 /* Platter - the album art of whatever is playing, on your desktop. */
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
-import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -54,11 +52,12 @@ export default class PlatterExtension extends Extension {
         global.display.connectObject('restacked', () => this._stackOnDesktop(), this);
 
         // The overview transforms the workspaces in 3D, but chrome is never
-        // transformed with them, so a floating widget hangs flat in front of
-        // the animation and reads as a glitch. Main.overview is not a GObject
-        // on every shell we support, so these are plain handler ids.
-        this._overviewIds = ['showing', 'hidden'].map(
-            signal => Main.overview.connect(signal, () => this._update()));
+        // transformed with them, so a floating widget would hang flat in front
+        // of the animation. It hides while the overview is up.
+        Main.overview.connectObject(
+            'showing', () => this._update(),
+            'hidden', () => this._update(),
+            this);
 
         this._watcher.setPreferred(this._settings.get_string('preferred-player'));
         this._rebuild();
@@ -68,9 +67,8 @@ export default class PlatterExtension extends Extension {
         this._settings?.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         global.display.disconnectObject(this);
+        Main.overview.disconnectObject(this);
         this._watcher?.disconnectObject(this);
-        this._overviewIds?.forEach(id => Main.overview.disconnect(id));
-        this._overviewIds = null;
         this._generation = (this._generation ?? 0) + 1;   // strand any rebuild in flight
         this._teardown();
         this._watcher?.destroy();
@@ -101,8 +99,8 @@ export default class PlatterExtension extends Extension {
         this._teardown();
         // Settings arrive in bursts (prefs writes theme and scale together),
         // and each change starts a rebuild that waits on the theme loading.
-        // Only the latest may put a widget on screen: an earlier one finishing
-        // last used to add a second widget nothing would ever remove.
+        // Only the latest rebuild may put a widget on screen; an earlier one
+        // that finishes loading after it is abandoned.
         const generation = this._generation = (this._generation ?? 0) + 1;
 
         const paths = Theme.searchPaths(this.path, this._settings.get_string('theme-path'));
@@ -140,11 +138,11 @@ export default class PlatterExtension extends Extension {
             Main.layoutManager.addTopChrome(this._widget, {trackFullscreen: true});
         } else {
             this._stackOnDesktop();
-            // Tracked as chrome so the widget is treated as part of the shell
-            // rather than as a window - it hides for fullscreen and survives the
-            // overview. Shell 50 has no stage input region left to ask about:
-            // affectsInputRegion was dropped from the tracking parameters, and
-            // passing it throws out of here before the widget is ever positioned.
+            // In an X11 session on shell 48 and 49, an actor outside the stage
+            // input region never sees a click: it goes to the X window below.
+            // Tracking adds the widget to that region (affectsInputRegion
+            // defaults to true there). Shell 50 has no input region and no
+            // such parameter, so there it changes nothing.
             Main.layoutManager.trackChrome(this._widget);
         }
 
@@ -172,6 +170,8 @@ export default class PlatterExtension extends Extension {
         const group = global.window_group;
         const desktop = group.get_children().filter(actor =>
             actor.get_meta_window?.()?.get_window_type() === Meta.WindowType.DESKTOP).at(-1);
+        // _backgroundGroup is private, but it is the only layer that sits
+        // between the wallpaper and the windows.
         const parent = desktop ? group : Main.layoutManager._backgroundGroup;
 
         if (widget.get_parent() !== parent) {
@@ -253,13 +253,12 @@ export default class PlatterExtension extends Extension {
         widget.connectObject('button-press-event', (actor, event) => {
             if (this._settings.get_boolean('locked'))
                 return Clutter.EVENT_PROPAGATE;
-            // A press that landed on a control belongs to that control. St.Button
-            // holds an implicit grab between press and release, and taking a
-            // stage grab here cancels it, so the button un-presses a millisecond
-            // after it is pressed and never emits clicked - every button hovered
-            // correctly and did nothing. Only bare canvas starts a drag. The
-            // press has no usable source actor in Clutter 16, so ask the stage
-            // what is under the pointer instead.
+            // A press on a control belongs to that control. St.Button holds
+            // an implicit grab between press and release, and a stage grab
+            // taken here would cancel it, so the button would never emit
+            // clicked. Only bare canvas starts a drag. The press event carries
+            // no usable source actor, so ask the stage what is under the
+            // pointer.
             const [pressX, pressY] = event.get_coords();
             if (global.stage.get_actor_at_pos(
                 Clutter.PickMode.REACTIVE, pressX, pressY) !== widget)

@@ -99,19 +99,3 @@ function shortName(path, bases) {
     }
     return path.split('/').pop();
 }
-
-/** A one-line account of an import, for a status label or a terminal. */
-export function summarise({installed, failures}) {
-    const parts = [];
-    if (installed.length === 1)
-        parts.push(`Installed ${installed[0].theme.name}`);
-    else if (installed.length)
-        parts.push(`Installed ${installed.length} themes`);
-
-    const lossy = installed.filter(r => !r.report.clean).length;
-    if (lossy)
-        parts.push(`${lossy} converted with losses - see port.json`);
-    if (failures.length)
-        parts.push(`${failures.length} could not be converted`);
-    return parts.join('. ') || 'Nothing to import';
-}

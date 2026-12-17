@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 (2026-12-17)
+
+- Fixed: when an archive defeated one extractor, what it had already
+  unpacked was meant to be cleared before the next one tried, and never
+  was. The cleanup was handed a path where it needed a file object, failed
+  quietly, and did nothing.
+- SVG assets are rendered at scale with librsvg's current calls instead of
+  ones it has deprecated. The pictures are byte-identical.
+- The import summary in the preferences ("Installed 3 themes") is
+  translatable, like the rest of the window.
+- Code tidied for the extensions.gnome.org review: unused imports gone,
+  comments give reasons rather than retelling old bugs, and two that were
+  wrong about the shell are corrected.
+
 ## 0.2.0 (2026-11-05)
 
 - T-tip no longer ships, and is credited to BigRZA. It was credited to Jordi

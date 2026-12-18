@@ -1,0 +1,18 @@
+[
+  {"title": "Good Morning!", "artist": "Dmitriy Samoylenko", "album": "Apple Juice in My Mixer", "year": "2012", "number": 1,
+   "genre": "Lounge", "rating": 4, "file": "good-morning.mp3", "art": "good-morning.jpg",
+   "source": "https://archive.org/details/dmitriy-samoylenko-apple-juice-in-my-mixer",
+   "licence": "CC BY-SA 3.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"},
+  {"title": "Morning Has Come", "artist": "AlmA", "album": "Sententia", "year": "2012", "number": 2,
+   "genre": "Chillout", "rating": 5, "file": "morning-has-come.mp3", "art": "morning-has-come.jpg",
+   "source": "https://archive.org/details/alma-sententia",
+   "licence": "CC BY-SA 3.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"},
+  {"title": "Straw Fields", "artist": "Rolemusic", "album": "Straw Fields", "year": "2011", "number": 3,
+   "genre": "Chiptune", "rating": 3, "file": "straw-fields.mp3", "art": "straw-fields.jpg",
+   "source": "https://archive.org/details/enrmp262_rolemusic_-_straw_fields",
+   "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"},
+  {"title": "Footage", "artist": "Chump Change feat. Deserved", "album": "Footage / East", "year": "2015", "number": 1,
+   "genre": "Electronic", "rating": 4, "file": "footage.mp3", "art": "footage.jpg",
+   "source": "https://archive.org/details/yarn014",
+   "licence": "CC BY 4.0", "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"}
+]

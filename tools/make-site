@@ -1,0 +1,43 @@
+#!/bin/sh
+# Assemble the website into OUTDIR: everything in docs/, plus the bundled
+# themes, so the desktop at the top of the front page draws the real themes
+# from their own files. GitHub Pages publishes the result
+# (.github/workflows/pages.yml).
+#
+#   tools/make-site _site && python3 -m http.server -d _site 8000
+set -eu
+
+here=$(cd "$(dirname "$0")/.." && pwd)
+out=${1:?usage: tools/make-site OUTDIR}
+
+rm -rf "${out:?}"
+mkdir -p "$out/themes"
+cp -r "$here/docs/." "$out/"
+
+# The screenshot and thumbnail are for the preferences window and the
+# gallery, which have their own copies; port.json is the porter's notes.
+for dir in "$here"/extension/themes/*/; do
+    id=$(basename "$dir")
+    mkdir -p "$out/themes/$id"
+    (cd "$dir" && find . -type f ! -name port.json ! -name screenshot.png ! -name thumbnail.jpg \
+        -exec cp --parents {} "$out/themes/$id/" \;)
+done
+
+python3 - "$out/themes" <<'EOF'
+import json, os, sys
+root = sys.argv[1]
+themes = []
+for id in sorted(os.listdir(root)):
+    path = os.path.join(root, id, 'theme.json')
+    if not os.path.isfile(path):
+        continue
+    with open(path, encoding='utf-8') as f:
+        t = json.load(f)
+    themes.append({'id': id, 'name': t.get('name', id),
+                   'author': t.get('attribution', {}).get('author', ''),
+                   'width': t['canvas']['width'], 'height': t['canvas']['height']})
+themes.sort(key=lambda t: t['name'].lower())
+with open(os.path.join(root, 'index.json'), 'w', encoding='utf-8') as f:
+    json.dump(themes, f, ensure_ascii=False, separators=(',', ':'))
+print(f'{len(themes)} themes')
+EOF

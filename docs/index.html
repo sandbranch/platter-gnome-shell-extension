@@ -11,8 +11,8 @@
 <meta property="og:title" content="Platter: album art on your GNOME desktop">
 <meta property="og:description" content="A GNOME Shell extension that puts the album art and track info of whatever is playing back on your desktop, like an old-school desklet. A revival of CoverGloobus, with 82 themes to choose from.">
 <meta property="og:url" content="https://sandbranch.github.io/platter-gnome-shell-extension/">
-<meta property="og:image" content="https://sandbranch.github.io/platter-gnome-shell-extension/assets/screenshots/desktop.jpg">
-<meta property="og:image:alt" content="Platter on a GNOME desktop, showing the album art, title, artist, album and rating of the song playing in Plexamp">
+<meta property="og:image" content="https://sandbranch.github.io/platter-gnome-shell-extension/assets/screenshots/preview.jpg">
+<meta property="og:image:alt" content="Platter drawing the Jesse theme on a butterfly wallpaper, with its preferences window beside it">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
@@ -83,8 +83,9 @@
   header.site nav a { margin-left: 20px; color: var(--ink-soft); text-decoration: none; font-size: 0.95rem; }
   header.site nav a:hover { color: var(--accent); }
 
-  .hero { padding: 56px 0 40px; }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .hero { padding: 28px 0 32px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .hero .try { color: var(--ink); font-size: 1.05rem; margin: 0; }
   @media (max-width: 800px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
   .hero h1 { font-size: 2.6rem; line-height: 1.15; margin-bottom: 0.35em; }
   .hero .tagline { font-size: 1.15rem; color: var(--ink-soft); max-width: 46ch; }
@@ -155,6 +156,7 @@
     overflow: hidden; box-shadow: var(--shadow);
   }
   .tile-frame img { max-width: 92%; max-height: 92%; object-fit: contain; }
+  .tile[data-id] { cursor: pointer; }
   .tile figcaption { margin-top: 8px; display: flex; flex-direction: column; font-size: 0.82rem; }
   .tile-name { color: var(--ink); font-weight: 600; }
   .tile-id { color: var(--ink-soft); font-weight: 400; font-size: 0.78rem; }
@@ -193,6 +195,7 @@
   footer a:hover { color: var(--accent); }
   footer .foot-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 </style>
+<link rel="stylesheet" href="assets/desk.css">
 </head>
 <body>
 
@@ -218,9 +221,13 @@
     <div>
       <h1>The album art of whatever is playing, back on your desktop.</h1>
       <p class="tagline">Platter is a GNOME Shell extension that draws the cover, title and artist of the
-      song you're playing onto your wallpaper, behind your windows. It brings back
-      <strong>CoverGloobus</strong>, a Linux cover-art widget from around 2010, with 82 themes: nearly all of
-      them skins people made back then for it and its cousins.</p>
+        song you're playing onto your wallpaper, behind your windows. It brings back
+        <strong>CoverGloobus</strong>, a Linux cover-art widget from around 2010, with 82 themes: nearly all of
+        them skins people made back then for it and its cousins.</p>
+    </div>
+    <div>
+      <p class="try">Below, it's drawing on a desktop and following the music along the bottom. Pick another
+        theme on the right, or drag it somewhere else.</p>
       <div class="oneliner">
         <code>curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh</code>
         <button type="button" data-copy="curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh">Copy</button>
@@ -229,13 +236,96 @@
         No password needed. <a href="install.sh">Read the script first</a>, or
         <a href="#install">install it another way</a>.</p>
     </div>
-    <figure class="hero-shot">
-      <img src="assets/screenshots/desktop.jpg" width="1070" height="1026"
-        alt="Platter on a GNOME desktop, showing the album art, title, artist, album and rating of the song playing in Plexamp">
-      <figcaption>Following Plexamp, right on the wallpaper.</figcaption>
-    </figure>
   </div>
 </section>
+<div class="desk" id="try">
+  <div class="desk-inner">
+    <div class="home" aria-hidden="true"></div>
+
+    <div class="window prefs">
+      <div class="window-bar">
+        <span class="switcher" role="tablist" aria-label="Platter Preferences">
+          <button type="button" role="tab" aria-selected="true" aria-controls="p-theme">Theme</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="p-place">Placement</button>
+        </span>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="window-body">
+        <div role="tabpanel" id="p-theme">
+          <div class="group">
+            <h3>Theme</h3>
+            <div class="rows">
+              <div class="row"><span>Theme</span>
+                <span class="combo">
+                  <button type="button" data-step="-1" aria-label="Previous theme">&lsaquo;</button>
+                  <select name="theme" aria-label="Theme"></select>
+                  <button type="button" data-step="1" aria-label="Next theme">&rsaquo;</button>
+                </span>
+              </div>
+            </div>
+            <div class="picker" role="group" aria-label="All 82 themes"></div>
+          </div>
+          <div class="group">
+            <h3>Appearance</h3>
+            <div class="rows">
+              <label class="row"><span>Scale</span><span class="val"><input type="range" name="scale" min="0.5" max="2" step="0.05"><output></output></span></label>
+              <label class="row"><span>Opacity</span><span class="val"><input type="range" name="opacity" min="0.1" max="1" step="0.05"><output></output></span></label>
+            </div>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-place" hidden>
+          <div class="group">
+            <h3>Where it sits</h3>
+            <p class="desc">On the desktop it lives behind your windows, the way CoverGloobus did. Floating keeps it above everything.</p>
+            <div class="rows">
+              <div class="row"><span id="placement-label">Placement</span>
+                <div class="segments" role="group" aria-labelledby="placement-label">
+                  <button type="button" data-placement="desktop">On the desktop</button>
+                  <button type="button" data-placement="floating">Floating above windows</button>
+                </div>
+              </div>
+              <label class="row"><span>Lock in place<small>Stop the widget being dragged</small></span>
+                <span class="switch"><input type="checkbox" name="locked"></span></label>
+              <div class="row"><span>Back to where it started<small>This page only</small></span>
+                <button type="button" class="flat" data-act="reset">Move it back</button></div>
+            </div>
+          </div>
+          <div class="group">
+            <h3>Player</h3>
+            <div class="rows">
+              <label class="row"><span>Hide when nothing is playing</span>
+                <span class="switch"><input type="checkbox" name="hideWhenStopped"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spot" role="group" aria-label="Platter"></div>
+
+  <div class="player">
+    <div class="controls">
+      <button type="button" data-act="prev" aria-label="Previous track"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10M13 3 5 8l8 5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button type="button" data-act="play" aria-label="Play"><svg class="play" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13.5 8z" fill="currentColor"/></svg><svg class="pause" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg></button>
+      <button type="button" data-act="next" aria-label="Next track"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3v10M3 3l8 5-8 5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button type="button" data-act="sound" aria-pressed="false">Sound off</button>
+    </div>
+    <div class="now" aria-live="polite"><div class="title"></div><div class="artist"></div><div class="time"></div></div>
+    <div class="covers" role="group" aria-label="Tracks"></div>
+  </div>
+  <audio preload="auto" playsinline></audio>
+</div>
+<p class="desk-caption" id="desk-credits">Live in your browser: the real themes from their own files, drawn by a
+  port of Platter's drawing code, with the sound off until you turn it on. Music:
+  <a href="https://archive.org/details/dmitriy-samoylenko-apple-juice-in-my-mixer"><em>Good Morning!</em> by Dmitriy Samoylenko</a> and
+  <a href="https://archive.org/details/alma-sententia"><em>Morning Has Come</em> by AlmA</a>, both
+  <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;
+  <a href="https://archive.org/details/enrmp262_rolemusic_-_straw_fields"><em>Straw Fields</em> by Rolemusic</a> and
+  <a href="https://archive.org/details/yarn014"><em>Footage</em> by Chump Change feat. Deserved</a>, both
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; covers from the same releases, resized.
+  Wallpaper: <a href="https://commons.wikimedia.org/wiki/File:Navadni_modrin_Polyommatus_icarus.jpg"><em>Navadni modrin</em> by Yerpo</a>,
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped.</p>
 
 <section>
   <div class="wrap">
@@ -328,331 +418,331 @@ make install</code></pre>
       <a href="https://github.com/sandbranch/platter-gnome-shell-extension/blob/main/docs/credits.md">docs/credits.md</a>.
     </p>
     <div class="gallery">
-        <figure class="tile">
+        <figure class="tile" data-id="45-controls" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/45-controls.jpg" alt="45 Controls theme" loading="lazy"></div>
           <figcaption><span class="tile-name">45 Controls</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="aeroplay" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/aeroplay.jpg" alt="aeroplay theme" loading="lazy"></div>
           <figcaption><span class="tile-name">aeroplay</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="amana2music" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/amana2music.jpg" alt="AMANA2music theme" loading="lazy"></div>
           <figcaption><span class="tile-name">AMANA2music</span><span class="tile-author">athranz (port of mangosango&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="ambiance" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/ambiance.jpg" alt="Ambiance theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Ambiance</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="badchoice-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/badchoice-2.jpg" alt="BadChoice theme" loading="lazy"></div>
           <figcaption><span class="tile-name">BadChoice <span class="tile-id">(badchoice-2)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="badchoice-3" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/badchoice-3.jpg" alt="BadChoice theme" loading="lazy"></div>
           <figcaption><span class="tile-name">BadChoice <span class="tile-id">(badchoice-3)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="badchoice" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/badchoice.jpg" alt="BadChoice theme" loading="lazy"></div>
           <figcaption><span class="tile-name">BadChoice <span class="tile-id">(badchoice)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="box-of-tricks-by-d0od" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-by-d0od.jpg" alt="Box Of Tricks by d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Box Of Tricks by d0od</span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="box-of-tricks-mod-by-d0od-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-mod-by-d0od-2.jpg" alt="Box Of Tricks Mod By d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Box Of Tricks Mod By d0od <span class="tile-id">(box-of-tricks-mod-by-d0od-2)</span></span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="box-of-tricks-mod-by-d0od" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-mod-by-d0od.jpg" alt="Box Of Tricks Mod By d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Box Of Tricks Mod By d0od <span class="tile-id">(box-of-tricks-mod-by-d0od)</span></span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="bulles" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/bulles.jpg" alt="Bulles theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Bulles</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="clips" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/clips.jpg" alt="Clips theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Clips</span><span class="tile-author">theconso</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="corner-left" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/corner-left.jpg" alt="Corner (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Corner (Left)</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="corner-right" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/corner-right.jpg" alt="Corner (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Corner (Right)</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="coversutra" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/coversutra.jpg" alt="Coversutra theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Coversutra</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="cross-the-line" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/cross-the-line.jpg" alt="Cross The Line theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Cross The Line</span><span class="tile-author">jivebs</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="cube-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/cube-coverz.jpg" alt="Cube (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Cube (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="default-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/default-coverz.jpg" alt="Default (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Default (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="dirty" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/dirty.jpg" alt="dirty theme" loading="lazy"></div>
           <figcaption><span class="tile-name">dirty</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="drk" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/drk.jpg" alt="DRK theme" loading="lazy"></div>
           <figcaption><span class="tile-name">DRK</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="edge-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/edge-coverz.jpg" alt="Edge (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Edge (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="faenza-alternate" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/faenza-alternate.jpg" alt="Faenza Alternate theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Faenza Alternate</span><span class="tile-author">arturoilhuitemoc (Ihuitemoc)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="faenza-revisited" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/faenza-revisited.jpg" alt="Faenza Revisited theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Faenza Revisited</span><span class="tile-author">alespana</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="glass" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/glass.jpg" alt="Glass theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Glass</span><span class="tile-author">noyth</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="glassy" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/glassy.jpg" alt="Glassy theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Glassy</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="gsm-dp-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/gsm-dp-2.jpg" alt="GSM DP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">GSM DP <span class="tile-id">(gsm-dp-2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="gsm-dp" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/gsm-dp.jpg" alt="GSM DP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">GSM DP <span class="tile-id">(gsm-dp)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="h-k-nowplaying" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/h-k-nowplaying.jpg" alt="H-K-nowplaying theme" loading="lazy"></div>
           <figcaption><span class="tile-name">H-K-nowplaying</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="holo" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/holo.jpg" alt="Holo theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Holo</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="ics-1" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/ics-1.jpg" alt="ICS 1 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">ICS 1</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="ics-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/ics-2.jpg" alt="ICS 2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">ICS 2</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="intrepid-ibex-mockup-by-d0od" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/intrepid-ibex-mockup-by-d0od.jpg" alt="intrepid-ibex-mockup by d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">intrepid-ibex-mockup by d0od</span><span class="tile-author">d0od</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="ipod-dp" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/ipod-dp.jpg" alt="iPod DP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">iPod DP</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="jesse" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/jesse.jpg" alt="Jesse theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Jesse</span><span class="tile-author">speedracker (uploader)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="jet-lp" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/jet-lp.jpg" alt="Jet LP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Jet LP</span><span class="tile-author">leonardomdq (port of Jet-Stream&#x27;s original Bowtie skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="last-fm" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/last-fm.jpg" alt="Last.fm theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Last.fm</span><span class="tile-author">theconso (port of Clubberry&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="last-fm-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/last-fm-2.jpg" alt="Last.fm 2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Last.fm 2</span><span class="tile-author">theconso (port of Clubberry&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="lgd-n12" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/lgd-n12.jpg" alt="LGD-N12 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">LGD-N12</span><span class="tile-author">lagadesk</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="lucid-dark-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/lucid-dark-2.jpg" alt="Lucid-dark theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lucid-dark <span class="tile-id">(lucid-dark-2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="lucid-dark" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/lucid-dark.jpg" alt="Lucid-dark theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lucid-dark <span class="tile-id">(lucid-dark)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="lucid-light" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/lucid-light.jpg" alt="Lucid-light theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lucid-light</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="lunatic" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/lunatic.jpg" alt="Lunatic theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lunatic</span><span class="tile-author">gabriela2400</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="mh1" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/mh1.jpg" alt="mH1 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">mH1</span><span class="tile-author">raizon1</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="mini-down" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/mini-down.jpg" alt="Mini (Down) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini (Down)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="mini-small-left" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/mini-small-left.jpg" alt="Mini Small (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini Small (Left)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="mini-small-right" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/mini-small-right.jpg" alt="Mini Small (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini Small (Right)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="mini-up" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/mini-up.jpg" alt="Mini (Up) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini (Up)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="nowplaying-default" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/nowplaying-default.jpg" alt="NowPlaying Default theme" loading="lazy"></div>
           <figcaption><span class="tile-name">NowPlaying Default</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="nowplaying-reflective-black" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/nowplaying-reflective-black.jpg" alt="Reflective Black theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Reflective Black</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="orbital" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/orbital.jpg" alt="Orbital theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Orbital</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="photo" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/photo.jpg" alt="Photo theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Photo</span><span class="tile-author">Giorgi "DrAcid" Maghlakelidze</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="plastic-beach-dark" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/plastic-beach-dark.jpg" alt="Plastic Beach (Dark) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (Dark)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="plastic-beach-light" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/plastic-beach-light.jpg" alt="Plastic Beach (Light) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (Light)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="plastic-beach-punched" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/plastic-beach-punched.jpg" alt="Plastic Beach (Punched) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (Punched)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="plastic-beach-white" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/plastic-beach-white.jpg" alt="Plastic Beach (White) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (White)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="plastico" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/plastico.jpg" alt="Plastico theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastico</span><span class="tile-author">leonardomdq (port of AquaTemple&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="plastik-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/plastik-coverz.jpg" alt="Plastik (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastik (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="platter-anno" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/platter-anno.jpg" alt="Anno theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Anno</span><span class="tile-author">Platter</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="gloobus-plain-simple" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/gloobus-plain-simple.jpg" alt="Gloobus Plain &amp; Simple theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Gloobus Plain &amp; Simple</span><span class="tile-author">Platter</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="pocket-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/pocket-coverz.jpg" alt="Pocket (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Pocket (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="polaroid" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/polaroid.jpg" alt="polaroid theme" loading="lazy"></div>
           <figcaption><span class="tile-name">polaroid</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="postcard-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/postcard-2.jpg" alt="Postcard theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Postcard <span class="tile-id">(postcard-2)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="postcard" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/postcard.jpg" alt="Postcard theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Postcard <span class="tile-id">(postcard)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="retro-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/retro-coverz.jpg" alt="Retro (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Retro (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="round" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/round.jpg" alt="Round theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Round</span><span class="tile-author">theconso</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="shiki-cd-case-1-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/shiki-cd-case-1-2.jpg" alt="Shiki CD Case 1.2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Shiki CD Case 1.2</span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="simple-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/simple-2.jpg" alt="simple theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simple</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="simple-alezzacreative" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/simple-alezzacreative.jpg" alt="Simple (alezzacreative) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Simple (alezzacreative)</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="simpleone-dark" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/simpleone-dark.jpg" alt="simpleOne-dark theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne-dark</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="simpleone-v2-2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/simpleone-v2-2.jpg" alt="simpleOne_v2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne_v2 <span class="tile-id">(simpleone-v2-2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="simpleone-v2-3" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/simpleone-v2-3.jpg" alt="simpleOne_v2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne_v2 <span class="tile-id">(simpleone-v2-3)</span></span><span class="tile-author">cowanh00 (modification); NowPlaying screenlet by magicrobomonkey, extended by vrunner</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="simpleone-v2" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/simpleone-v2.jpg" alt="simpleOne_v2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne_v2 <span class="tile-id">(simpleone-v2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="snowcover-pro" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/snowcover-pro.jpg" alt="SnowCover Pro theme" loading="lazy"></div>
           <figcaption><span class="tile-name">SnowCover Pro</span><span class="tile-author">leonardomdq</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="sticked-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/sticked-coverz.jpg" alt="Sticked (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Sticked (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="sweeth-bleu" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/sweeth-bleu.jpg" alt="Sweeth_Bleu theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Sweeth_Bleu</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="tooltip-coverz" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/tooltip-coverz.jpg" alt="Tooltip (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Tooltip (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="trickline-black-left" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/trickline-black-left.jpg" alt="TrickLine Black (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Black (Left)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="trickline-black-right" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/trickline-black-right.jpg" alt="TrickLine Black (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Black (Right)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="trickline-rainbow-left" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/trickline-rainbow-left.jpg" alt="TrickLine Rainbow (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Rainbow (Left)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="trickline-rainbow-right" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/trickline-rainbow-right.jpg" alt="TrickLine Rainbow (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Rainbow (Right)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="trickline-silver-left" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/trickline-silver-left.jpg" alt="TrickLine Silver (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Silver (Left)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
-        <figure class="tile">
+        <figure class="tile" data-id="trickline-silver-right" title="Put it on the desktop above">
           <div class="tile-frame"><img src="assets/thumbs/trickline-silver-right.jpg" alt="TrickLine Silver (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Silver (Right)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
@@ -695,5 +785,6 @@ make install</code></pre>
   }
 </script>
 
+<script type="module" src="assets/desk.js"></script>
 </body>
 </html>

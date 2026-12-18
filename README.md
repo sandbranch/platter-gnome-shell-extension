@@ -1,6 +1,7 @@
 # Platter
 
-<p align="center"><img src="docs/assets/screenshots/desktop.png" width="720" alt="Platter on the desktop, showing the album art, title, artist, album and rating of the song playing in Plexamp"></p>
+<p align="center"><a href="https://sandbranch.github.io/platter-gnome-shell-extension/"><img src="docs/assets/screenshots/site-desk.jpg" width="720" alt="Platter drawing the Jesse theme on a butterfly wallpaper, with its preferences window open beside it and a music strip along the bottom"></a></p>
+<p align="center"><sub>The desktop at the top of the <a href="https://sandbranch.github.io/platter-gnome-shell-extension/">website</a>, which draws the real themes in your browser. Try a few there.</sub></p>
 
 **A GNOME Shell extension that draws the cover, title and artist of the song
 you're playing onto your wallpaper, behind your windows.**

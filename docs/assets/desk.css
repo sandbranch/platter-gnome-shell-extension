@@ -1,0 +1,153 @@
+/* The desktop at the top of the page (desk.js): wallpaper, two windows, the
+   Platter widget on the wallpaper, and a music strip along the bottom. */
+
+.desk {
+  --window: #222226; --header: #2e2e32; --rows: #2e2e33; --wink: #f4f4f6; --wink-soft: #b9b9c0; --wink-faint: #8d8d96;
+  position: relative; min-height: 660px; overflow: hidden; isolation: isolate;
+  background: #3b2350 url(wallpaper.jpg) center 40% / cover no-repeat;
+  color: var(--wink); font-size: 15px; line-height: 1.5;
+}
+.desk::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(20,12,28,0.35), rgba(20,12,28,0) 25%, rgba(20,12,28,0) 70%, rgba(20,12,28,0.45));
+}
+.desk-inner {
+  position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 32px 28px 128px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 40px; align-items: start;
+  pointer-events: none;
+}
+.desk-inner > .window { pointer-events: auto; }
+.home { min-height: 360px; align-self: stretch; }
+
+.window { pointer-events: auto; }
+.home { flex: 1; min-height: 300px; }
+
+.window {
+  background: var(--window); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.25), 0 18px 48px rgba(0,0,0,0.45);
+}
+.window-bar {
+  height: 46px; display: flex; align-items: center; justify-content: center; position: relative;
+  background: var(--header); font-size: 14px; font-weight: 700;
+}
+.window-bar .dots { position: absolute; right: 12px; display: flex; gap: 10px; }
+.window-bar .dots i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.08); display: block; }
+.window-body { padding: 26px 30px 28px; }
+
+/* the preferences window, laid out like Platter's own */
+.prefs .window-bar { justify-content: center; }
+.switcher { display: flex; gap: 4px; }
+.switcher button {
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--wink); background: none; border: 0;
+  border-radius: 8px; padding: 6px 14px; cursor: pointer;
+}
+.switcher button:hover { background: rgba(255,255,255,0.07); }
+.switcher button[aria-selected="true"] { background: rgba(255,255,255,0.12); }
+.prefs .window-body { padding: 4px 18px 18px; height: 440px; overflow: auto; scrollbar-width: thin; }
+.group { margin-top: 18px; }
+.group h3 { font-family: inherit; font-size: 14px; font-weight: 700; color: var(--wink); margin: 0 0 4px 4px; }
+.group .desc { color: var(--wink-faint); font-size: 13px; margin: 0 4px 8px; }
+.rows { background: var(--rows); border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,0.05); }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 50px; padding: 8px 14px; font-size: 15px;
+}
+.row + .row { border-top: 1px solid rgba(255,255,255,0.06); }
+.row small { display: block; color: var(--wink-faint); font-size: 13px; }
+.row .val { display: flex; align-items: center; gap: 10px; }
+.row output { width: 44px; text-align: right; color: var(--wink-soft); font-variant-numeric: tabular-nums; }
+.row input[type=range] { width: 150px; accent-color: #f0a06a; }
+.combo { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.combo select {
+  font: inherit; font-size: 14px; color: var(--wink); background: rgba(255,255,255,0.07); border: 0; border-radius: 8px;
+  padding: 6px 8px; max-width: 190px; cursor: pointer;
+}
+.combo select option { background: #2e2e33; }
+.combo button, .flat {
+  font: inherit; font-size: 14px; color: var(--wink); background: rgba(255,255,255,0.07); border: 0;
+  border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+.combo button:hover, .flat:hover, .combo select:hover { background: rgba(255,255,255,0.12); }
+.segments { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.segments button {
+  font: inherit; font-size: 14px; color: var(--wink); background: rgba(255,255,255,0.07);
+  border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+.segments button:hover { background: rgba(255,255,255,0.12); }
+.segments button[aria-pressed="true"] { background: var(--wink); color: #1d1a20; }
+.switch { position: relative; width: 46px; height: 26px; flex: none; }
+.switch input { appearance: none; -webkit-appearance: none; margin: 0; width: 46px; height: 26px; border-radius: 13px; background: rgba(255,255,255,0.15); cursor: pointer; transition: background 150ms; }
+.switch input:checked { background: #e07a3f; }
+.switch input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: transform 150ms; }
+.switch input:checked::after { transform: translateX(20px); }
+.switch input:focus-visible, .segments button:focus-visible, .switcher button:focus-visible, .combo select:focus-visible { outline: 2px solid #f0a06a; outline-offset: 2px; }
+
+.picker {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px;
+  max-height: 252px; overflow: auto; padding: 2px; scrollbar-width: thin;
+}
+.picker button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 0; border-radius: 10px;
+  background: rgba(255,255,255,0.05); color: var(--wink-soft); font: inherit; font-size: 12px; cursor: pointer; min-width: 0;
+}
+.picker button:hover { background: rgba(255,255,255,0.1); color: var(--wink); }
+.picker button[aria-pressed="true"] { background: rgba(240,160,106,0.22); color: var(--wink); box-shadow: inset 0 0 0 2px #f0a06a; }
+.picker img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 6px; background: rgba(0,0,0,0.25); }
+.picker span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the widget itself, on the wallpaper */
+.spot { position: absolute; z-index: 1; cursor: grab; touch-action: none; }
+.spot.floating { z-index: 3; }
+.spot.locked { cursor: default; }
+.spot.dragging { cursor: grabbing; }
+.spot[hidden] { display: none; }
+.platter-widget { user-select: none; -webkit-user-select: none; }
+.platter-artwork { background-color: rgba(255,255,255,0.06); }
+.platter-button { border: 0; padding: 0; margin: 0; background-color: transparent; cursor: pointer; }
+.platter-button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* the music strip */
+.player {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 96px;
+  display: flex; align-items: center; gap: 22px; padding: 0 max(28px, calc((100% - 1184px) / 2));
+  background: rgba(18,14,22,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.controls { display: flex; align-items: center; gap: 6px; flex: none; }
+.controls button {
+  width: 38px; height: 38px; border-radius: 19px; border: 0; background: rgba(255,255,255,0.08); color: var(--wink);
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.controls button:hover { background: rgba(255,255,255,0.16); }
+.controls button[data-act="play"] { width: 46px; height: 46px; border-radius: 23px; background: var(--wink); color: #1d1a20; }
+.controls button[data-act="play"] .pause, .controls button.playing .play { display: none; }
+.controls button.playing .pause { display: block; }
+.controls button[data-act="sound"] { width: auto; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 700; margin-left: 8px; }
+.controls button[data-act="sound"][aria-pressed="true"] { background: #e07a3f; color: #1d1a20; }
+.controls button:focus-visible, .covers button:focus-visible { outline: 2px solid #f0a06a; outline-offset: 2px; }
+.now { min-width: 0; flex: 0 1 280px; }
+.now .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now .artist, .now .time { color: var(--wink-soft); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.covers { display: flex; gap: 10px; overflow-x: auto; flex: 1; justify-content: flex-end; padding: 4px; scrollbar-width: none; }
+.covers button { flex: none; border: 0; padding: 0; border-radius: 8px; overflow: hidden; cursor: pointer; opacity: 0.6; background: none; transition: opacity 150ms, transform 150ms; }
+.covers button:hover { opacity: 0.9; }
+.covers button[aria-current="true"] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 2px var(--wink), 0 8px 20px rgba(0,0,0,0.5); }
+.covers img { display: block; width: 64px; height: 64px; object-fit: cover; }
+
+.desk-caption { max-width: 1240px; margin: 10px auto 0; padding: 0 28px; font-size: 13px; color: var(--ink-soft); }
+.desk-caption a { color: inherit; }
+
+@media (max-width: 900px) {
+  .desk-inner { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 136px; gap: 20px; }
+  .home { min-height: 300px; }
+  .prefs .window-body { height: auto; max-height: 520px; }
+  .covers { justify-content: flex-start; }
+  .now { display: none; }
+}
+@media (max-width: 520px) {
+  .window-body { padding: 20px 18px 22px; }
+  .player { gap: 10px; padding: 0 12px; }
+  .controls button[data-act="sound"] { padding: 0 10px; }
+  .covers img { width: 52px; height: 52px; }
+  .row { flex-wrap: wrap; }
+}

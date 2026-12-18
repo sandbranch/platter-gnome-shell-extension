@@ -2,28 +2,24 @@
 
 <p align="center"><img src="docs/assets/screenshots/desktop.png" width="720" alt="Platter on the desktop, showing the album art, title, artist, album and rating of the song playing in Plexamp"></p>
 
-**A GNOME Shell extension that puts the album art of whatever you're playing
-right there on your desktop, like an old-school desklet, not a floating app
-window.**
+**A GNOME Shell extension that draws the cover, title and artist of the song
+you're playing onto your wallpaper, behind your windows.**
 
-Ten-odd years ago there was a little Linux app called **CoverGloobus**, and it
-was wonderful: your desktop wallpaper, quietly decorated with whatever song
-was playing, dressed up in one of hundreds of skins people made just because
-they felt like it. Then it vanished. Platter brings it back for GNOME Shell:
-same idea, same spirit, a whole shelf of those old skins restored and ready to
-wear.
+Around 2010 there was a little Linux app called **CoverGloobus** that did
+exactly this, and people made hundreds of skins for it. Its development
+stopped long ago. Platter does the same job
+inside GNOME Shell, and comes with 82 themes: nearly all of them those old
+skins, restored, plus a couple written from scratch.
 
-Worth saying plainly: this is **GNOME Shell only**. No KDE, no Xfce, no
-standalone version: it lives inside GNOME the way the original lived inside
-whatever desktop you had in 2010.
+It is **GNOME Shell only**: there is no KDE, Xfce or standalone version.
 
 **[→ Come look at the themes](https://sandbranch.github.io/platter-gnome-shell-extension/#themes)**
 
 ## Get it
 
-Platter has been submitted to
-[extensions.gnome.org](https://extensions.gnome.org/extension/10763/platter/)
-and is waiting for review. Until it is there, any of these three ways works.
+Platter needs GNOME Shell 48, 49 or 50, and installs from here: it isn't on
+extensions.gnome.org. Whichever way you pick, **log out and back in**
+afterwards, because GNOME Shell only picks up new extensions when you log in.
 
 ### One line in a terminal
 
@@ -31,10 +27,10 @@ and is waiting for review. Until it is there, any of these three ways works.
 curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh
 ```
 
-It fetches the latest release, installs it for you alone (no password
-needed) and turns it on. Then **log out and back in**: GNOME Shell only
-notices new extensions in a fresh session. Running the same line again
-updates it. The script is [docs/install.sh](docs/install.sh) if you want to
+It downloads the newest release zip from GitHub, installs it into your home
+folder with `gnome-extensions`, and turns it on. No password needed, since
+nothing goes outside your home folder. Running the same line again updates
+it. The script is [docs/install.sh](docs/install.sh) if you want to
 read it first.
 
 ### A .deb for Ubuntu and Debian
@@ -47,8 +43,8 @@ and open it with your software installer, or run:
 sudo apt install ./gnome-shell-extension-platter_*_all.deb
 ```
 
-That installs Platter for every user on the computer. Log out and back in,
-then turn it on in the **Extensions** app. To build the package yourself:
+That installs Platter for every user on the computer. After logging back in,
+turn it on in the **Extensions** app. To build the package yourself:
 `make deb`.
 
 ### By hand, from the release zip
@@ -63,8 +59,7 @@ then turn it on in the **Extensions** app. To build the package yourself:
    gnome-extensions install --force platter-*.shell-extension.zip
    ```
 
-3. **Log out and back in.** GNOME Shell only notices new extensions in a
-   fresh session, and everyone forgets this exactly one time.
+3. **Log out and back in.** Everyone forgets this exactly one time.
 4. Turn Platter on, either in the **Extensions** app or with:
 
    ```
@@ -91,7 +86,6 @@ make install
 and carry on from step 3 of the zip steps. To update later, `git pull` and
 `make install` again, then log out and back in.
 
-Needs GNOME Shell 48, 49, or 50.
 
 ## Pick a look
 

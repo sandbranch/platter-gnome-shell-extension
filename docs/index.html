@@ -84,11 +84,21 @@
   header.site nav a:hover { color: var(--accent); }
 
   .hero { padding: 56px 0 40px; }
-  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  @media (max-width: 800px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  @media (max-width: 800px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
   .hero h1 { font-size: 2.6rem; line-height: 1.15; margin-bottom: 0.35em; }
   .hero .tagline { font-size: 1.15rem; color: var(--ink-soft); max-width: 46ch; }
   .hero .ctas { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .oneliner { margin: 22px 0 8px; display: flex; align-items: stretch; background: #2a251e; border-radius: 10px; overflow: hidden; }
+  .oneliner code { flex: 1; min-width: 0; color: #f4ede2; padding: 13px 15px; font-size: 0.88rem; overflow-x: auto; white-space: nowrap; background: none; }
+  .oneliner code::before { content: "$ "; color: #9c927f; }
+  .oneliner button { border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 0.9rem; padding: 0 18px; cursor: pointer; }
+  .oneliner button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .under { font-size: 0.9rem; color: var(--ink-soft); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 40px; }
+  .facts p { margin: 0; }
+  .facts strong { display: block; font-family: Gelasio, Georgia, serif; font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; }
+  @media (max-width: 820px) { .facts { grid-template-columns: 1fr; gap: 18px; } }
   .btn {
     display: inline-block; padding: 11px 20px; border-radius: 8px; text-decoration: none;
     font-size: 0.95rem; font-weight: 600; border: 1px solid transparent;
@@ -207,17 +217,17 @@
   <div class="wrap hero-grid">
     <div>
       <h1>The album art of whatever is playing, back on your desktop.</h1>
-      <p class="tagline">A <strong>GNOME Shell extension</strong> that brings back <strong>CoverGloobus</strong>,
-      a beloved little desktop widget from 2009 to 2012 that the world almost forgot. It sits behind your windows
-      the way the original did, or floats above them like an old-school desklet if you'd rather. It follows
-      whatever's playing and shows up wearing a different outfit every time you feel like a change.</p>
-      <p style="color: var(--ink-soft); font-size: 0.9rem; margin-top: -8px;">
-        GNOME Shell only, for now: no KDE, Xfce, or standalone version.
-      </p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="https://github.com/sandbranch/platter-gnome-shell-extension">View on GitHub</a>
-        <a class="btn btn-ghost" href="#install">Install it</a>
+      <p class="tagline">Platter is a GNOME Shell extension that draws the cover, title and artist of the
+      song you're playing onto your wallpaper, behind your windows. It brings back
+      <strong>CoverGloobus</strong>, a Linux cover-art widget from around 2010, with 82 themes: nearly all of
+      them skins people made back then for it and its cousins.</p>
+      <div class="oneliner">
+        <code>curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh</code>
+        <button type="button" data-copy="curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh">Copy</button>
       </div>
+      <p class="under">For GNOME Shell 48, 49 and 50. Paste it into a terminal, then log out and back in.
+        No password needed. <a href="install.sh">Read the script first</a>, or
+        <a href="#install">install it another way</a>.</p>
     </div>
     <figure class="hero-shot">
       <img src="assets/screenshots/desktop.jpg" width="1070" height="1026"
@@ -229,19 +239,15 @@
 
 <section>
   <div class="wrap">
-    <div class="cards">
-      <div class="card">
-        <h3>Any MPRIS2 player</h3>
-        <p>Spotify, Rhythmbox, Plexamp, whatever you actually use: Platter follows whichever one is playing.</p>
-      </div>
-      <div class="card">
-        <h3>82 themes</h3>
-        <p>Mostly restored from CoverGloobus, NowPlaying and coverz skins made between 2009 and 2013, plus a couple written from scratch, each with a preview in the picker.</p>
-      </div>
-      <div class="card">
-        <h3>Bring your own theme</h3>
-        <p>Point Platter at a CoverGloobus or NowPlaying <code>skin.xml</code> theme, archive or folder, and it converts on the spot.</p>
-      </div>
+    <div class="facts">
+      <p><strong>It follows whatever is playing.</strong> Spotify, Rhythmbox, Plexamp and any other player
+        that speaks MPRIS, which on Linux is nearly all of them. With two going at once it follows the one that
+        was active most recently, or the one you name in the settings.</p>
+      <p><strong>It stays out of the way.</strong> By default it sits on the desktop under your windows,
+        like the original did. Set it to float above them instead, drag it where you want it, lock it there,
+        and have it disappear when the music stops.</p>
+      <p><strong>Old skins work.</strong> Point it at a CoverGloobus or NowPlaying theme, as a folder or
+        the archive you downloaded, and it converts it on the spot.</p>
     </div>
 
     <div class="pile">
@@ -253,28 +259,32 @@
       <img src="assets/screenshots/bulles.png" alt="Bulles theme">
       <img src="assets/thumbs/holo.jpg" alt="Holo theme">
     </div>
-    <p class="pile-caption">Seven of the 82: same idea, wildly different moods.</p>
+    <p class="pile-caption">Seven of the 82: Jesse, mH1, Coversutra, Anno, Glass, Bulles and Holo.</p>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
     <h2>Installing</h2>
-    <p class="lede">Requires GNOME Shell 48, 49 or 50. Platter has been submitted to
-      <a href="https://extensions.gnome.org/extension/10763/platter/">extensions.gnome.org</a> and is
-      waiting for review. Until it is there, any of these three ways works.</p>
+    <p class="lede">Platter needs GNOME Shell 48, 49 or 50, and installs from here: it isn't on
+      extensions.gnome.org. Whichever way you pick, <strong>log out and back in</strong> afterwards,
+      because GNOME Shell only picks up new extensions when you log in.</p>
     <h3>One line in a terminal</h3>
-    <pre><code>curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh</code></pre>
-    <p>It fetches the latest release, installs it for you alone (no password needed) and turns it on.
-      Then <strong>log out and back in</strong>: GNOME Shell only notices new extensions in a fresh
-      session. Running the same line again updates it. You can
-      <a href="install.sh">read the script</a> first; it is short.</p>
+    <div class="oneliner">
+      <code>curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh</code>
+      <button type="button" data-copy="curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh">Copy</button>
+    </div>
+    <p>Piping a script into <code>sh</code> means trusting it, so here is all it does
+      (<a href="install.sh">the script</a> is short): it downloads the newest release zip from GitHub,
+      installs it into your home folder with <code>gnome-extensions</code>, and turns it on. It doesn't ask
+      for a password because nothing goes outside your home folder. Running the same line again updates
+      Platter.</p>
     <h3>A .deb for Ubuntu and Debian</h3>
     <p>Download <code>gnome-shell-extension-platter_…_all.deb</code> from the
       <a href="https://github.com/sandbranch/platter-gnome-shell-extension/releases/latest">latest release</a>
       and open it with your software installer, or run:</p>
     <pre><code>sudo apt install ./gnome-shell-extension-platter_*_all.deb</code></pre>
-    <p>That installs Platter for every user on the computer. Log out and back in, then turn it on in the
+    <p>That installs Platter for every user on the computer. After logging back in, turn it on in the
       <strong>Extensions</strong> app.</p>
     <h3>By hand, from the release zip</h3>
     <ol class="steps">
@@ -284,8 +294,7 @@
       <li>Open a terminal in the folder you saved it to (usually <strong>Downloads</strong>: right-click
         inside it in Files and pick <strong>Open in Terminal</strong>), and run:
         <pre><code>gnome-extensions install --force platter-*.shell-extension.zip</code></pre></li>
-      <li><strong>Log out and back in.</strong> GNOME Shell only notices new extensions in a fresh
-        session, and everyone forgets this exactly one time.</li>
+      <li><strong>Log out and back in.</strong> Everyone forgets this exactly one time.</li>
       <li>Turn Platter on, either in the <strong>Extensions</strong> app or with:
         <pre><code>gnome-extensions enable platter@sandbranch.github.io</code></pre></li>
     </ol>
@@ -311,11 +320,11 @@ make install</code></pre>
 
 <section id="themes">
   <div class="wrap">
-    <h2>82 themes, and counting</h2>
+    <h2>The 82 themes</h2>
     <p class="lede">
-      Hundreds more were made for CoverGloobus at its peak, scattered across DeviantArt, gnome-look and
-      file hosts that no longer exist. These are the ones cleared to ship: full credits, licences and
-      links to every author's original page are in
+      People made hundreds of skins for CoverGloobus, spread across DeviantArt, gnome-look and file
+      hosts that have since closed. These are the ones whose terms let them ship with Platter. Every
+      author, licence and original page is listed in
       <a href="https://github.com/sandbranch/platter-gnome-shell-extension/blob/main/docs/credits.md">docs/credits.md</a>.
     </p>
     <div class="gallery">
@@ -667,6 +676,24 @@ make install</code></pre>
     </div>
   </div>
 </footer>
+
+<script>
+  for (const button of document.querySelectorAll('button[data-copy]')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        button.textContent = 'Copied';
+      } catch (e) {
+        const range = document.createRange();
+        range.selectNodeContents(button.previousElementSibling);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        button.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    });
+  }
+</script>
 
 </body>
 </html>

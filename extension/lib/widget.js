@@ -14,7 +14,7 @@
  */
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
@@ -43,8 +43,8 @@ function fontStyle(font, scale) {
     return parts.join(' ');
 }
 
-function backgroundStyle(path) {
-    return path ? `background-image: url("file://${path}"); background-size: contain;` : '';
+function backgroundStyle(uri) {
+    return uri ? `background-image: url("${uri}"); background-size: contain;` : '';
 }
 
 /* round= is how a theme makes a square cover circular (Monocle sets 73 on a
@@ -129,12 +129,12 @@ export const PlatterWidget = GObject.registerClass({
     _build(layer) {
         switch (layer.type) {
         case 'image': {
-            let path = Theme.assetAtScale(this._theme, layer.src, this._scale);
+            let uri = Theme.assetAtScale(this._theme, layer.src, this._scale);
             if (layer.mask)
-                path = Theme.masked(this._theme, path, layer.mask,
+                uri = Theme.masked(this._theme, uri, layer.mask,
                     layer.width * this._scale, layer.height * this._scale);
             const bin = new St.Bin({
-                style: `${backgroundStyle(path)} ${roundStyle((layer.round || 0) * this._scale)}`,
+                style: `${backgroundStyle(uri)} ${roundStyle((layer.round || 0) * this._scale)}`,
             });
             if (typeof layer.opacity === 'number')
                 bin.opacity = Math.round(layer.opacity * 255);
@@ -395,20 +395,14 @@ export const PlatterWidget = GObject.registerClass({
      * that rewrites one cover file for every track from showing the cut it
      * made for the last one. */
     _cutToMask(bin, artUrl) {
-        let path = null;
-        if (artUrl.startsWith('/')) {
-            path = artUrl;
-        } else {
-            try {
-                [path] = GLib.filename_from_uri(artUrl);
-            } catch (e) {
-                return null;   // not a local file, so there is nothing to cut
-            }
-        }
+        const uri = artUrl.startsWith('/')
+            ? Gio.File.new_for_path(artUrl).get_uri() : artUrl;
+        if (!uri.startsWith('file://'))
+            return null;   // not a local file, so there is nothing to cut
 
         const [w, h] = bin._cutSize;
-        const cut = Theme.masked(this._theme, path, bin._mask, w, h);
-        return cut === path ? null : cut;
+        const cut = Theme.masked(this._theme, uri, bin._mask, w, h);
+        return cut === uri ? null : cut;
     }
 
     /** Point the widget at a track. Called on every MPRIS change, which

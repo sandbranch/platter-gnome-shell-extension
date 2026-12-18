@@ -9,13 +9,16 @@ import {ExtensionPreferences, gettext as _, ngettext} from
     'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import * as Theme from './lib/theme.js';
-import * as Import from './lib/import.js';
-import * as Port from './lib/port.js';
-import * as Unpack from './lib/unpack.js';
+import * as Import from './prefs/import.js';
+import * as Port from './prefs/port.js';
+import * as Unpack from './prefs/unpack.js';
 
 export default class PlatterPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
+        // Prefs run in their own process, which needs the bundled themes
+        // registered as much as the Shell does.
+        this._bundled = Theme.registerBundled(this.path);
         window.add(this._themePage(window, settings));
         window.add(this._placementPage(settings));
         window.connect('close-request', () => {
@@ -210,20 +213,16 @@ export default class PlatterPreferences extends ExtensionPreferences {
         // Bundled themes carry only thumbnail.jpg. A theme converted or
         // copied in on this machine keeps its full-size screenshot or
         // preview, which is better to look at.
-        for (const name of ['screenshot.png', 'screenshot.jpg', 'thumbnail.jpg',
-            'preview.png']) {
-            const path = GLib.build_filenamev([theme.path, name]);
-            if (!GLib.file_test(path, GLib.FileTest.EXISTS))
-                continue;
-            this._preview.set_filename(path);
-            this._preview.set_visible(true);
-            return;
-        }
-        this._preview.set_visible(false);
+        const file = ['screenshot.png', 'screenshot.jpg', 'thumbnail.jpg', 'preview.png']
+            .map(name => Theme.themeFile(theme, name)).find(f => f);
+        if (file)
+            this._preview.set_file(file);
+        this._preview.set_visible(Boolean(file));
     }
 
     async _fillThemes(row, settings) {
-        const paths = Theme.searchPaths(this.path, settings.get_string('theme-path'));
+        const paths = Theme.searchPaths(this.path, settings.get_string('theme-path'),
+            this._bundled);
         const themes = await Theme.listThemes(paths);
         if (this._closed)
             return;   // the window closed while themes were loading

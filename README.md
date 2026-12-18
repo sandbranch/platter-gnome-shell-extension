@@ -23,10 +23,35 @@ whatever desktop you had in 2010.
 
 Platter has been submitted to
 [extensions.gnome.org](https://extensions.gnome.org/extension/10763/platter/)
-and is waiting for review. Once it's approved, installing will be one click
-there. Until then, it takes a couple of minutes by hand.
+and is waiting for review. Until it is there, any of these three ways works.
 
-### The easy way: the release zip
+### One line in a terminal
+
+```
+curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh
+```
+
+It fetches the latest release, installs it for you alone (no password
+needed) and turns it on. Then **log out and back in**: GNOME Shell only
+notices new extensions in a fresh session. Running the same line again
+updates it. The script is [docs/install.sh](docs/install.sh) if you want to
+read it first.
+
+### A .deb for Ubuntu and Debian
+
+Download `gnome-shell-extension-platter_…_all.deb` from the [latest
+release](https://github.com/sandbranch/platter-gnome-shell-extension/releases/latest)
+and open it with your software installer, or run:
+
+```
+sudo apt install ./gnome-shell-extension-platter_*_all.deb
+```
+
+That installs Platter for every user on the computer. Log out and back in,
+then turn it on in the **Extensions** app. To build the package yourself:
+`make deb`.
+
+### By hand, from the release zip
 
 1. Download the `.shell-extension.zip` file from the [latest
    release](https://github.com/sandbranch/platter-gnome-shell-extension/releases/latest).
@@ -46,12 +71,10 @@ there. Until then, it takes a couple of minutes by hand.
    gnome-extensions enable platter@sandbranch.github.io
    ```
 
-5. Pick a theme in Platter's preferences (the gear next to it in
-   **Extensions**, or `gnome-extensions prefs platter@sandbranch.github.io`)
-   and start some music.
-
-Updating to a newer release is the same steps 1 to 3; your settings and
-imported themes stay where they are.
+Whichever way you install it, pick a theme in Platter's preferences (the
+gear next to it in **Extensions**, or
+`gnome-extensions prefs platter@sandbranch.github.io`) and start some music.
+Updating keeps your settings and imported themes.
 
 ### From source
 
@@ -65,7 +88,7 @@ cd platter-gnome-shell-extension
 make install
 ```
 
-and carry on from step 3 above. To update later, `git pull` and
+and carry on from step 3 of the zip steps. To update later, `git pull` and
 `make install` again, then log out and back in.
 
 Needs GNOME Shell 48, 49, or 50.

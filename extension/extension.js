@@ -28,6 +28,8 @@ function clampToMonitor(x, y, width, height, monitor) {
 
 export default class PlatterExtension extends Extension {
     enable() {
+        this._bundled = Theme.registerBundled(this.path);
+        this._generation = 0;
         this._settings = this.getSettings();
         this._watcher = new PlayerWatcher();
         this._watcher.connectObject('changed', () => this._update(), this);
@@ -64,16 +66,17 @@ export default class PlatterExtension extends Extension {
     }
 
     disable() {
-        this._settings?.disconnectObject(this);
+        this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);
-        this._watcher?.disconnectObject(this);
-        this._generation = (this._generation ?? 0) + 1;   // strand any rebuild in flight
+        this._watcher.disconnectObject(this);
+        this._generation++;   // strand any rebuild in flight
         this._teardown();
-        this._watcher?.destroy();
+        this._watcher.destroy();
         this._watcher = null;
         this._settings = null;
+        Theme.unregisterBundled();
     }
 
     _teardown() {
@@ -101,9 +104,10 @@ export default class PlatterExtension extends Extension {
         // and each change starts a rebuild that waits on the theme loading.
         // Only the latest rebuild may put a widget on screen; an earlier one
         // that finishes loading after it is abandoned.
-        const generation = this._generation = (this._generation ?? 0) + 1;
+        const generation = ++this._generation;
 
-        const paths = Theme.searchPaths(this.path, this._settings.get_string('theme-path'));
+        const paths = Theme.searchPaths(this.path,
+            this._settings.get_string('theme-path'), this._bundled);
         const id = this._settings.get_string('theme');
         let dir = Theme.find(id, paths);
         if (!dir) {
@@ -168,8 +172,8 @@ export default class PlatterExtension extends Extension {
             return;
 
         const group = global.window_group;
-        const desktop = group.get_children().filter(actor =>
-            actor.get_meta_window?.()?.get_window_type() === Meta.WindowType.DESKTOP).at(-1);
+        const desktop = group.get_children().filter(actor => actor instanceof Meta.WindowActor &&
+            actor.get_meta_window().get_window_type() === Meta.WindowType.DESKTOP).at(-1);
         // _backgroundGroup is private, but it is the only layer that sits
         // between the wallpaper and the windows.
         const parent = desktop ? group : Main.layoutManager._backgroundGroup;

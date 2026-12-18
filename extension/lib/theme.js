@@ -24,23 +24,53 @@ const MASK_CACHE_KEEP = 200;
 
 const LAYER_TYPES = new Set(['image', 'artwork', 'text', 'rating', 'button', 'seekbar']);
 
-/** Where themes are looked for, nearest first. */
-export function searchPaths(extensionPath, extraPath) {
+/* The bundled themes ship compiled into themes.gresource. A checkout has no
+ * such file, and there they are read from the themes folder instead. */
+const RESOURCE_FILE = 'themes.gresource';
+const RESOURCE_THEMES = 'resource:///io/github/sandbranch/platter/themes';
+
+/* Theme locations are URIs: file:// for themes on disk, resource:// for the
+ * bundled ones. A plain path is taken as a file. */
+function fileOf(location) {
+    return location.includes('://')
+        ? Gio.File.new_for_uri(location) : Gio.File.new_for_path(location);
+}
+
+let bundled = null;
+
+/** Register the bundled themes, once. False in a checkout, which has none. */
+export function registerBundled(extensionPath) {
+    const file = GLib.build_filenamev([extensionPath, RESOURCE_FILE]);
+    if (!bundled && GLib.file_test(file, GLib.FileTest.EXISTS)) {
+        bundled = Gio.Resource.load(file);
+        bundled._register();
+    }
+    return bundled !== null;
+}
+
+export function unregisterBundled() {
+    bundled?._unregister();
+    bundled = null;
+}
+
+/** Where themes are looked for, nearest first, as URIs. */
+export function searchPaths(extensionPath, extraPath, bundled) {
     const paths = [];
     if (extraPath)
-        paths.push(extraPath);
-    paths.push(GLib.build_filenamev([GLib.get_user_data_dir(), 'platter', 'themes']));
-    paths.push(GLib.build_filenamev([extensionPath, 'themes']));
+        paths.push(fileOf(extraPath).get_uri());
+    paths.push(Gio.File.new_for_path(
+        GLib.build_filenamev([GLib.get_user_data_dir(), 'platter', 'themes'])).get_uri());
+    paths.push(bundled ? RESOURCE_THEMES
+        : Gio.File.new_for_path(GLib.build_filenamev([extensionPath, 'themes'])).get_uri());
     return paths;
 }
 
 export async function listThemes(paths) {
-    const found = new Map();  // id -> {id, name, path}
+    const found = new Map();  // id -> {id, name, uri}
     for (const base of paths) {
-        const dir = Gio.File.new_for_path(base);
         let enumerator;
         try {
-            enumerator = dir.enumerate_children('standard::name,standard::type',
+            enumerator = fileOf(base).enumerate_children('standard::name',
                 Gio.FileQueryInfoFlags.NONE, null);
         } catch (e) {
             continue;  // a search path that does not exist is normal
@@ -50,10 +80,10 @@ export async function listThemes(paths) {
             const id = info.get_name();
             if (found.has(id))
                 continue;  // nearer path already won
-            const path = GLib.build_filenamev([base, id]);
-            const theme = await load(path);
+            const uri = fileOf(base).get_child(id).get_uri();
+            const theme = await load(uri);
             if (theme)
-                found.set(id, {id, name: theme.name || id, path});
+                found.set(id, {id, name: theme.name || id, uri});
         }
     }
     return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -61,19 +91,19 @@ export async function listThemes(paths) {
 
 export function find(id, paths) {
     for (const base of paths) {
-        const path = GLib.build_filenamev([base, id]);
-        if (GLib.file_test(GLib.build_filenamev([path, 'theme.json']), GLib.FileTest.EXISTS))
-            return path;
+        const dir = fileOf(base).get_child(id);
+        if (dir.get_child('theme.json').query_exists(null))
+            return dir.get_uri();
     }
     return null;
 }
 
 /** Read a theme directory, or null with a logged reason. */
-export async function load(path) {
-    const file = Gio.File.new_for_path(GLib.build_filenamev([path, 'theme.json']));
+export async function load(location) {
+    const uri = fileOf(location).get_uri();
     let text;
     try {
-        const [bytes] = await file.load_contents_async(null);
+        const [bytes] = await fileOf(uri).get_child('theme.json').load_contents_async(null);
         text = new TextDecoder().decode(bytes);
     } catch (e) {
         return null;
@@ -83,21 +113,21 @@ export async function load(path) {
     try {
         theme = JSON.parse(text);
     } catch (e) {
-        log(`Platter: ${path}/theme.json is not valid JSON: ${e.message}`);
+        log(`Platter: ${uri}/theme.json is not valid JSON: ${e.message}`);
         return null;
     }
 
     if (theme.format !== FORMAT) {
-        log(`Platter: ${path} declares format ${theme.format}, expected ${FORMAT}`);
+        log(`Platter: ${uri} declares format ${theme.format}, expected ${FORMAT}`);
         return null;
     }
     const width = theme.canvas?.width, height = theme.canvas?.height;
     if (!(width > 0 && height > 0)) {
-        log(`Platter: ${path} has no usable canvas`);
+        log(`Platter: ${uri} has no usable canvas`);
         return null;
     }
     if (!Array.isArray(theme.layers)) {
-        log(`Platter: ${path} has no layers`);
+        log(`Platter: ${uri} has no layers`);
         return null;
     }
 
@@ -105,70 +135,68 @@ export async function load(path) {
     // missing one element is still worth looking at.
     theme.layers = theme.layers.filter(layer => {
         if (!LAYER_TYPES.has(layer?.type)) {
-            log(`Platter: ${path} has an unknown layer type ${layer?.type}, skipped`);
+            log(`Platter: ${uri} has an unknown layer type ${layer?.type}, skipped`);
             return false;
         }
         return Number.isFinite(layer.x) && Number.isFinite(layer.y);
     });
-    theme.path = path;
+    theme.uri = uri;
     return theme;
 }
 
-/** Absolute path for an asset a layer names, or null if it is not there. */
-function asset(theme, name) {
+/** A file in a theme, or null if it is not there. */
+export function themeFile(theme, name) {
     if (!name)
         return null;
-    const path = GLib.build_filenamev([theme.path, name]);
-    return GLib.file_test(path, GLib.FileTest.EXISTS) ? path : null;
+    const file = fileOf(theme.uri).resolve_relative_path(name);
+    return file.query_exists(null) ? file : null;
+}
+
+/* A cache entry is named after what it was made from, including the source's
+ * size and, for files on disk, its modification time: a changed source gets a
+ * new name, so an existing entry is always current. Resources have no
+ * modification time, but a new release of a bundled asset changes its size
+ * in all but freak cases. */
+function cacheKey(file, ...parts) {
+    const info = file.query_info('standard::size,time::modified,time::modified-usec',
+        Gio.FileQueryInfoFlags.NONE, null);
+    const stamp = info.get_modification_date_time()?.to_unix_usec() ?? 0;
+    return GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256,
+        [file.get_uri(), info.get_size(), stamp, ...parts].join('|'), -1).slice(0, 32);
 }
 
 /* scale is a Clutter actor transform by default: the widget is drawn at its
  * native size and the result stretched, so a scaled theme is a resampled
- * bitmap - twice, for raster assets, since background-size: contain already
- * resampled once. This renders each asset directly at the size it will
- * actually be shown at instead: SVGs go through Rsvg/cairo at the target
- * pixel size rather than being upscaled from a native-size raster, and PNGs
- * are resampled once instead of twice. Renders are cached on disk keyed by
- * theme path, asset name and scale, since a theme's assets do not change
- * between tracks. */
+ * bitmap, twice for raster assets, since background-size: contain already
+ * resampled once. This renders each asset at the size it will be shown at
+ * instead: SVGs through Rsvg and cairo at the target pixel size, PNGs
+ * resampled once. Returns a URI, or null if the theme has no such file. */
 export function assetAtScale(theme, name, scale) {
-    const path = asset(theme, name);
-    if (!path || !scale || Math.abs(scale - 1) < 0.01)
-        return path;
+    const file = themeFile(theme, name);
+    if (!file)
+        return null;
+    if (!scale || Math.abs(scale - 1) < 0.01)
+        return file.get_uri();
 
-    const cacheDir = GLib.build_filenamev(
-        [RASTER_CACHE_ROOT, GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, theme.path, -1).slice(0, 16)]);
-    const cachePath = GLib.build_filenamev([cacheDir, `${name.replace(/[/\\]/g, '_')}@${scale}x.png`]);
-
-    if (isFresh(cachePath, path))
-        return cachePath;
-
+    let cachePath;
     try {
-        GLib.mkdir_with_parents(cacheDir, 0o755);
-        if (path.toLowerCase().endsWith('.svg'))
-            rasterizeSvg(path, cachePath, scale);
+        cachePath = GLib.build_filenamev([RASTER_CACHE_ROOT, `${cacheKey(file, scale)}.png`]);
+        if (GLib.file_test(cachePath, GLib.FileTest.EXISTS))
+            return Gio.File.new_for_path(cachePath).get_uri();
+        GLib.mkdir_with_parents(RASTER_CACHE_ROOT, 0o755);
+        if (name.toLowerCase().endsWith('.svg'))
+            rasterizeSvg(file, cachePath, scale);
         else
-            rasterizeRaster(path, cachePath, scale);
-        return cachePath;
+            rasterizeRaster(file, cachePath, scale);
+        return Gio.File.new_for_path(cachePath).get_uri();
     } catch (e) {
-        logError(e, `Platter: could not rasterize ${path} at ${scale}x`);
-        return path;   // native size beats no image at all
+        logError(e, `Platter: could not rasterize ${file.get_uri()} at ${scale}x`);
+        return file.get_uri();   // native size beats no image at all
     }
 }
 
-function isFresh(cachePath, sourcePath) {
-    try {
-        const mtime = f => Gio.File.new_for_path(f)
-            .query_info('time::modified', Gio.FileQueryInfoFlags.NONE, null)
-            .get_modification_date_time();
-        return mtime(cachePath).compare(mtime(sourcePath)) >= 0;
-    } catch (e) {
-        return false;   // no cache yet, or it was removed from under us
-    }
-}
-
-function rasterizeSvg(path, outPath, scale) {
-    const handle = Rsvg.Handle.new_from_file(path);
+function rasterizeSvg(file, outPath, scale) {
+    const handle = Rsvg.Handle.new_from_gfile_sync(file, Rsvg.HandleFlags.FLAGS_NONE, null);
     const [ok, width, height] = handle.get_intrinsic_size_in_pixels();
     if (!ok)
         throw new Error('the SVG gives no size in pixels');
@@ -180,11 +208,15 @@ function rasterizeSvg(path, outPath, scale) {
     surface.writeToPNG(outPath);
 }
 
-function rasterizeRaster(path, outPath, scale) {
-    const [, width, height] = GdkPixbuf.Pixbuf.get_file_info(path);
-    const w = Math.max(1, Math.round(width * scale));
-    const h = Math.max(1, Math.round(height * scale));
-    GdkPixbuf.Pixbuf.new_from_file_at_scale(path, w, h, false).savev(outPath, 'png', [], []);
+function readPixbuf(file) {
+    return GdkPixbuf.Pixbuf.new_from_stream(file.read(null), null);
+}
+
+function rasterizeRaster(file, outPath, scale) {
+    const pixbuf = readPixbuf(file);
+    const w = Math.max(1, Math.round(pixbuf.get_width() * scale));
+    const h = Math.max(1, Math.round(pixbuf.get_height() * scale));
+    pixbuf.scale_simple(w, h, GdkPixbuf.InterpType.HYPER).savev(outPath, 'png', [], []);
 }
 
 /* mask= is CoverGloobus 1.7's one non-negotiable effect: image.py paints the
@@ -197,36 +229,34 @@ function rasterizeRaster(path, outPath, scale) {
  *
  * Album art changes with the track, so unlike assetAtScale this cache grows
  * with what the user listens to, and prune() keeps a lid on it. */
-export function masked(theme, imagePath, maskName, width, height) {
-    const maskPath = asset(theme, maskName);
-    if (!imagePath || !maskPath || !(width >= 1) || !(height >= 1))
-        return imagePath;
+export function masked(theme, imageUri, maskName, width, height) {
+    const mask = themeFile(theme, maskName);
+    if (!imageUri || !mask || !(width >= 1) || !(height >= 1))
+        return imageUri;
 
     const w = Math.round(width);
     const h = Math.round(height);
-    const key = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256,
-        `${imagePath}|${maskPath}|${w}x${h}`, -1).slice(0, 32);
-    const cachePath = GLib.build_filenamev([MASK_CACHE_ROOT, `${key}.png`]);
-
-    if (isFresh(cachePath, imagePath) && isFresh(cachePath, maskPath))
-        return cachePath;
-
+    const image = fileOf(imageUri);
     try {
-        GLib.mkdir_with_parents(MASK_CACHE_ROOT, 0o755);
-        cutOut(imagePath, maskPath, w, h, cachePath);
-        prune(MASK_CACHE_ROOT, MASK_CACHE_KEEP);
-        return cachePath;
+        const key = cacheKey(image, cacheKey(mask), `${w}x${h}`);
+        const cachePath = GLib.build_filenamev([MASK_CACHE_ROOT, `${key}.png`]);
+        if (!GLib.file_test(cachePath, GLib.FileTest.EXISTS)) {
+            GLib.mkdir_with_parents(MASK_CACHE_ROOT, 0o755);
+            cutOut(image, mask, w, h, cachePath);
+            prune(MASK_CACHE_ROOT, MASK_CACHE_KEEP);
+        }
+        return Gio.File.new_for_path(cachePath).get_uri();
     } catch (e) {
-        logError(e, `Platter: could not cut ${imagePath} to ${maskName}`);
-        return imagePath;   // a square cover beats no cover at all
+        logError(e, `Platter: could not cut ${imageUri} to ${maskName}`);
+        return imageUri;   // a square cover beats no cover at all
     }
 }
 
-function cutOut(imagePath, maskPath, w, h, outPath) {
+function cutOut(imageFile, maskFile, w, h, outPath) {
     // add_alpha copies whether or not there is an alpha channel already, which
     // is what makes get_pixels() safe to write into below.
-    const image = fill(imagePath, w, h).add_alpha(false, 0, 0, 0);
-    const mask = GdkPixbuf.Pixbuf.new_from_file_at_scale(maskPath, w, h, false)
+    const image = fill(readPixbuf(imageFile), w, h).add_alpha(false, 0, 0, 0);
+    const mask = readPixbuf(maskFile).scale_simple(w, h, GdkPixbuf.InterpType.HYPER)
         .add_alpha(false, 0, 0, 0);
 
     const pixels = image.get_pixels();
@@ -250,20 +280,17 @@ function cutOut(imagePath, maskPath, w, h, outPath) {
  * same pixels the uncut cover would have shown: scaled to fill the box, then
  * cropped to it. (1.7 stretched instead. Covers are square and so are the
  * boxes that hold them, so the two agree on everything the corpus contains.) */
-function fill(path, w, h) {
-    const [, width, height] = GdkPixbuf.Pixbuf.get_file_info(path);
-    if (!width || !height)
-        return GdkPixbuf.Pixbuf.new_from_file_at_scale(path, w, h, false);
-
-    const scale = Math.max(w / width, h / height);
-    const full = GdkPixbuf.Pixbuf.new_from_file_at_scale(path,
-        Math.max(w, Math.round(width * scale)), Math.max(h, Math.round(height * scale)), false);
+function fill(pixbuf, w, h) {
+    const scale = Math.max(w / pixbuf.get_width(), h / pixbuf.get_height());
+    const full = pixbuf.scale_simple(Math.max(w, Math.round(pixbuf.get_width() * scale)),
+        Math.max(h, Math.round(pixbuf.get_height() * scale)), GdkPixbuf.InterpType.HYPER);
     if (full.get_width() === w && full.get_height() === h)
         return full;
     return full.new_subpixbuf(Math.floor((full.get_width() - w) / 2),
         Math.floor((full.get_height() - h) / 2), w, h).copy();
 }
 
+/* Oldest first, until only keep are left. */
 function prune(dir, keep) {
     try {
         const enumerator = Gio.File.new_for_path(dir).enumerate_children(

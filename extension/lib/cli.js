@@ -5,10 +5,11 @@
  * from it.
  */
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import * as Import from './import.js';
-import * as Port from './port.js';
+import * as Import from '../prefs/import.js';
+import * as Port from '../prefs/port.js';
 import * as Theme from './theme.js';
 
 const USAGE = `platter-port - convert a CoverGloobus or NowPlaying theme for Platter
@@ -120,8 +121,9 @@ async function verify(base) {
         return 1;
     }
     let short = 0;
-    for (const {id, path} of themes) {
-        const loaded = await Theme.load(path);
+    for (const {id, uri} of themes) {
+        const path = Gio.File.new_for_uri(uri).get_path();
+        const loaded = await Theme.load(uri);
         const declared = declaredLayers(path);
         const drawn = loaded.layers.length;
         if (declared !== null && drawn < declared) {

@@ -1,0 +1,26 @@
+# Runs inside the container; see test-shell.
+set -euo pipefail
+export HOME=/tmp/h XDG_RUNTIME_DIR=/tmp/xdg XDG_CONFIG_HOME=/tmp/h/.config XDG_DATA_HOME=/tmp/h/.local/share
+mkdir -p $XDG_RUNTIME_DIR $XDG_CONFIG_HOME && chmod 700 $XDG_RUNTIME_DIR
+E=$XDG_DATA_HOME/gnome-shell/extensions
+P=$E/platter@sandbranch.github.io
+mkdir -p $E/platter-probe@sandbranch.github.io
+if [ -e /bundle.deb ]; then
+	dpkg-deb -x /bundle.deb /tmp/sys
+	export XDG_DATA_DIRS=/tmp/sys/usr/share:/usr/share
+	export PLATTER_DIR=/tmp/sys/usr/share/gnome-shell/extensions/platter@sandbranch.github.io
+else
+	mkdir -p $P
+	unzip -q /bundle.zip -d $P
+	glib-compile-schemas $P/schemas
+	export PLATTER_DIR=$P
+fi
+cp /tests/probe/* $E/platter-probe@sandbranch.github.io/
+
+# Album art for the fake player: a plain orange square
+gjs -c "const p = imports.gi.GdkPixbuf.Pixbuf.new(0, false, 8, 300, 300);
+p.fill(0xff8800ff); p.savev('/tmp/art.png', 'png', [], []);"
+
+dbus-daemon --session --address=unix:path=/tmp/system_bus --fork --nopidfile
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/system_bus
+exec dbus-run-session -- bash /tests/run

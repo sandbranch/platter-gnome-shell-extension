@@ -1,0 +1,47 @@
+# The test itself, on a private session bus; see test-shell.
+set -u
+S="gsettings --schemadir $PLATTER_DIR/schemas"
+K=org.gnome.shell.extensions.platter
+gsettings set org.gnome.shell enabled-extensions "['platter@sandbranch.github.io', 'platter-probe@sandbranch.github.io']"
+gsettings set org.gnome.shell disable-extension-version-validation true
+$S set $K show-when-no-player true
+$S set $K placement floating
+
+gjs -m /tests/player.js &
+gnome-shell --headless --virtual-monitor 1280x800 >/out/shell.log 2>&1 &
+for i in $(seq 60); do
+	gdbus introspect --session --dest org.sandbranch.PlatterProbe --object-path /org/sandbranch/PlatterProbe >/dev/null 2>&1 && break
+	sleep 0.5
+done
+sleep 3
+
+FAILED=0
+probe() { gdbus call --session --dest org.sandbranch.PlatterProbe --object-path /org/sandbranch/PlatterProbe \
+	--method org.sandbranch.PlatterProbe.$1 "${@:2}"; }
+check() {
+	local got; got=$(probe State | E="$2" python3 -c "
+import ast, json, os, sys
+s = json.loads(ast.literal_eval(sys.stdin.read())[0])
+styles = ' '.join(s['styles'])
+print(eval(os.environ['E']))" 2>&1 || true)
+	if [ "$got" = True ]; then echo "PASS  $1"; else echo "FAIL  $1"; echo "      $(probe State | head -c 600)"; FAILED=1; fi; }
+theme() { probe HideOverview >/dev/null; $S set $K theme "$1"; $S set $K scale "$2"; sleep 3; probe Screenshot "/out/$1-$2.png" >/dev/null; }
+
+theme bulles 1.0
+check "the extension is enabled" "s['state'] == 'ACTIVE'"
+check "a bundled theme draws, from the gresource" "s['visible'] and s['layers'] > 3 and 'resource:///io/github/sandbranch/platter/themes/bulles/' in styles"
+check "the cover is cut to the theme's mask" "'/platter/masked/' in styles"
+check "the track position is shown" "'0:30' in s['texts']"
+theme bulles 1.5
+check "a scaled theme draws from the raster cache" "'/platter/raster/' in styles and 'resource://' not in styles.replace('masked','')"
+theme aeroplay 1.0
+check "switching themes redraws" "'/themes/aeroplay/' in styles"
+check "the track title is shown" "'Test Track' in s['texts']"
+theme no-such-theme 1.0
+check "a missing theme falls back to the default" "s['layers'] > 0"
+if grep -E "JS ERROR|Platter.*(could not|failed)|Extension platter" /out/shell.log; then
+	echo "FAIL  the shell log is clean"; FAILED=1
+else
+	echo "PASS  the shell log is clean"
+fi
+exit $FAILED

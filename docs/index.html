@@ -262,9 +262,21 @@
     <h2>Installing</h2>
     <p class="lede">Requires GNOME Shell 48, 49 or 50. Platter has been submitted to
       <a href="https://extensions.gnome.org/extension/10763/platter/">extensions.gnome.org</a> and is
-      waiting for review. Once it's approved, installing will be one click there. Until then, it takes
-      a couple of minutes by hand.</p>
-    <h3>The easy way: the release zip</h3>
+      waiting for review. Until it is there, any of these three ways works.</p>
+    <h3>One line in a terminal</h3>
+    <pre><code>curl -fsSL https://sandbranch.github.io/platter-gnome-shell-extension/install.sh | sh</code></pre>
+    <p>It fetches the latest release, installs it for you alone (no password needed) and turns it on.
+      Then <strong>log out and back in</strong>: GNOME Shell only notices new extensions in a fresh
+      session. Running the same line again updates it. You can
+      <a href="install.sh">read the script</a> first; it is short.</p>
+    <h3>A .deb for Ubuntu and Debian</h3>
+    <p>Download <code>gnome-shell-extension-platter_…_all.deb</code> from the
+      <a href="https://github.com/sandbranch/platter-gnome-shell-extension/releases/latest">latest release</a>
+      and open it with your software installer, or run:</p>
+    <pre><code>sudo apt install ./gnome-shell-extension-platter_*_all.deb</code></pre>
+    <p>That installs Platter for every user on the computer. Log out and back in, then turn it on in the
+      <strong>Extensions</strong> app.</p>
+    <h3>By hand, from the release zip</h3>
     <ol class="steps">
       <li>Download the <code>.shell-extension.zip</code> file from the
         <a href="https://github.com/sandbranch/platter-gnome-shell-extension/releases/latest">latest release</a>.
@@ -276,12 +288,11 @@
         session, and everyone forgets this exactly one time.</li>
       <li>Turn Platter on, either in the <strong>Extensions</strong> app or with:
         <pre><code>gnome-extensions enable platter@sandbranch.github.io</code></pre></li>
-      <li>Pick a theme, a placement and a monitor in Platter's preferences (the gear next to it in
-        <strong>Extensions</strong>, or <code>gnome-extensions prefs platter@sandbranch.github.io</code>),
-        and start some music.</li>
     </ol>
-    <p>Updating to a newer release is the same steps 1 to 3; your settings and imported themes stay
-      where they are.</p>
+    <p>Whichever way you install it, pick a theme, a placement and a monitor in Platter's preferences
+      (the gear next to it in <strong>Extensions</strong>, or
+      <code>gnome-extensions prefs platter@sandbranch.github.io</code>), and start some music. Updating
+      keeps your settings and imported themes.</p>
     <h3>From source</h3>
     <p>If you'd rather build it yourself, or want what's on <code>main</code> before it's released, you
       need <code>git</code> and <code>make</code> (on Ubuntu or Debian: <code>sudo apt install git make</code>).
@@ -289,7 +300,7 @@
     <pre><code>git clone https://github.com/sandbranch/platter-gnome-shell-extension.git
 cd platter-gnome-shell-extension
 make install</code></pre>
-    <p>and carry on from step 3 above. To update later, <code>git pull</code> and <code>make install</code>
+    <p>and carry on from step 3 of the zip steps. To update later, <code>git pull</code> and <code>make install</code>
       again, then log out and back in.</p>
     <div class="note">
       Adding a theme of your own: <strong>Preferences → Theme → Add a theme → Folder… or Archive…</strong>,

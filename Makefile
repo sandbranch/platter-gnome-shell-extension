@@ -17,16 +17,17 @@ SCHEMA   := schemas/org.gnome.shell.extensions.platter.gschema.xml
 # bundle: extensions.gnome.org's review only reaches files imported from
 # extension.js or prefs.js, and a file nothing in the shipped extension can
 # reach reads as unnecessary weight even though it is real, working code.
-EXTRA    := --extra-source=lib --extra-source=themes
+EXTRA    := --extra-source=lib --extra-source=prefs --extra-source=themes.gresource
 
 SOURCES  := $(shell find $(SOURCE) -type f -not -name '*.compiled')
 
-.PHONY: all pack install uninstall enable disable prefs schemas pot mo lint check clean help
+.PHONY: all pack deb install uninstall enable disable prefs schemas pot mo lint check clean help
 
 all: pack
 
 help:
 	@echo 'make pack       build $(BUNDLE)'
+	@echo 'make deb        build a .deb that installs it for every user'
 	@echo 'make install    build and install for this user'
 	@echo 'make enable     enable the installed extension'
 	@echo 'make prefs      open the preferences window'
@@ -51,6 +52,8 @@ $(BUNDLE): $(SOURCES) | $(BUILD)
 	rm -rf $(BUILD)/$(SOURCE)/tools
 	rm -f $(BUILD)/$(SOURCE)/lib/cli.js
 	find $(BUILD)/$(SOURCE) -name 'gschemas.compiled' -delete
+	tools/make-gresource $(BUILD)/$(SOURCE)/themes $(BUILD)/$(SOURCE)/themes.gresource
+	rm -rf $(BUILD)/$(SOURCE)/themes
 	gnome-extensions pack $(BUILD)/$(SOURCE) --schema=$(SCHEMA) $(EXTRA) \
 		--podir=$(CURDIR)/po --gettext-domain=platter \
 		--out-dir=$(BUILD) --force
@@ -60,6 +63,9 @@ $(BUNDLE): $(SOURCES) | $(BUILD)
 
 $(BUILD):
 	mkdir -p $(BUILD)
+
+deb: pack
+	tools/make-deb $(BUNDLE) $(BUILD)
 
 install: pack
 	gnome-extensions install $(BUNDLE) --force
@@ -99,7 +105,7 @@ pot:
 	mkdir -p po
 	xgettext --from-code=UTF-8 --package-name=platter \
 		--output=po/platter.pot \
-		$(SOURCE)/*.js $(SOURCE)/lib/*.js
+		$(SOURCE)/*.js $(SOURCE)/lib/*.js $(SOURCE)/prefs/*.js
 	@echo 'po/platter.pot regenerated'
 
 mo:

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Compile a themes folder into one gresource file, so the bundle ships the
+# themes as a single resource the extension registers, not as 82 folders.
+#
+#   tools/make-gresource THEMES_DIR OUTPUT
+#
+# The files land under /io/github/sandbranch/platter/themes/, where
+# lib/theme.js looks for them.
+set -eu
+themes=$1
+out=$2
+xml=$(mktemp)
+trap 'rm -f "$xml"' EXIT
+
+{
+    echo '<?xml version="1.0" encoding="UTF-8"?>'
+    echo '<gresources>'
+    echo '  <gresource prefix="/io/github/sandbranch/platter/themes">'
+    (cd "$themes" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) |
+        sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' \
+            -e 's|.*|    <file>&</file>|'
+    echo '  </gresource>'
+    echo '</gresources>'
+} > "$xml"
+
+glib-compile-resources --sourcedir="$themes" --target="$out" "$xml"

@@ -16,7 +16,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Rsvg from 'gi://Rsvg';
 
-import {FORMAT} from './theme.js';
+import {FORMAT} from '../lib/theme.js';
 import * as XML from './xml.js';
 
 /* 1.7 dispatches text elements by node name. The last four are ours only
@@ -907,7 +907,7 @@ export function install(root, outBase, {source = {}, replace = false} = {}) {
     write(join(out, 'theme.json'), `${JSON.stringify(theme, null, 2)}\n`);
     write(join(out, 'port.json'), `${JSON.stringify({
         ported: GLib.DateTime.new_now_local().format('%Y-%m-%d'),
-        porter: 'platter/lib/port.js',
+        porter: 'platter/prefs/port.js',
         source: {from: root, app: theme.attribution.original_app},
         assets: {copied, not_shipped: missing},
         repairs: porter.report.repairs,

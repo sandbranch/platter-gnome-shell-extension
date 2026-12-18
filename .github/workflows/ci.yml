@@ -31,7 +31,7 @@ jobs:
           MUTTER_DIR="$(dirname "$(find /usr/lib -maxdepth 3 -iname 'Clutter-*.typelib' | head -1)")"
           export GI_TYPELIB_PATH="$MUTTER_DIR:/usr/lib/gnome-shell"
           export LD_LIBRARY_PATH="/usr/lib/gnome-shell"
-          for f in extension/lib/*.js; do
+          for f in extension/lib/*.js extension/prefs/*.js; do
             gjs -c "import('file://$PWD/$f')
               .then(() => print('ok   $f'))
               .catch(e => { printerr('FAIL $f: ' + e); imports.system.exit(1); })"

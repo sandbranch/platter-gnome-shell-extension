@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Platter, as packed, inside a headless GNOME Shell (Wayland) with a fake MPRIS
+# player. A small probe extension reports what the widget drew and takes a
+# screenshot. Prints PASS/FAIL per case; exits non-zero on any FAIL.
+#
+#   tests/test-shell [BUNDLE.zip | PACKAGE.deb]
+#
+# A .deb is unpacked and found where a system-wide install would be, through
+# XDG_DATA_DIRS, rather than per user.
+#
+# With TEST_OUT=DIR, the shell log and screenshots are left in DIR.
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+BUNDLE=$(realpath "${1:-$HERE/../build/platter@sandbranch.github.io.shell-extension.zip}")
+OUT=${TEST_OUT:-$(mktemp -d)}
+mkdir -p "$OUT"
+docker build -q -t platter-shell:26.04 "$HERE" >/dev/null
+docker run --rm -u "$(id -u):$(id -g)" -v "$BUNDLE:/bundle.${BUNDLE##*.}:ro" -v "$HERE:/tests:ro" \
+	-v "$OUT:/out" platter-shell:26.04 bash /tests/inside
+echo "logs and screenshots: $OUT"

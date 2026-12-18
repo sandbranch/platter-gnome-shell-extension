@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.2 (2026-12-18)
+
+- The bundled themes ship compiled into one resource file,
+  `themes.gresource`, instead of 82 folders, as the extensions.gnome.org
+  review asked. The theme loader reads them from there, and the size of
+  the bundle is unchanged.
+- Modules only the preferences window uses (import, conversion, unpacking,
+  XML) moved to `prefs/`, so it is plain which process runs what.
+- Fewer defensive checks on things that cannot be missing.
+- New ways to install: a one-line installer on the website, and a `.deb`
+  (`make deb`) that installs Platter for every user.
+- `tests/test-shell` runs the packed extension, or the `.deb`, in a
+  headless GNOME Shell with a stand-in music player.
+
 ## 0.2.1 (2026-12-17)
 
 - Fixed: when an archive defeated one extractor, what it had already

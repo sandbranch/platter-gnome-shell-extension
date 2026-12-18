@@ -84,7 +84,9 @@
   header.site nav a:hover { color: var(--accent); }
 
   .hero { padding: 28px 0 32px; }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .headline { padding-top: 4px; padding-bottom: 22px; }
+  .headline h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.15; margin: 0; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
   .hero .try { color: var(--ink); font-size: 1.05rem; margin: 0; }
   @media (max-width: 800px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
   .hero h1 { font-size: 2.6rem; line-height: 1.15; margin-bottom: 0.35em; }
@@ -216,6 +218,7 @@
 </header>
 
 <div id="top"></div>
+<div class="headline wrap"><h1>Album art, back on your desktop!</h1></div>
 <div class="desk" id="try">
   <div class="desk-inner">
     <div class="home" aria-hidden="true"></div>
@@ -307,7 +310,6 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Album art, back on your desktop!</h1>
       <p class="tagline">Platter is a GNOME Shell extension that draws the cover, title and artist of the
         song you're playing onto your wallpaper, behind your windows. It brings back
         <strong>CoverGloobus</strong>, a Linux cover-art widget from around 2010, with 82 themes: nearly all of

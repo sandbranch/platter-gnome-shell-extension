@@ -214,8 +214,9 @@ function chooseTheme(id, {scroll = true} = {}) {
     picker.querySelectorAll('button').forEach(b => {
         const on = b.dataset.id === id;
         b.setAttribute('aria-pressed', on);
+        // Scroll the picker alone, never the page around it.
         if (on && scroll)
-            b.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            picker.scrollTop = b.offsetTop - (picker.clientHeight - b.offsetHeight) / 2;
     });
     showTheme(id);
 }

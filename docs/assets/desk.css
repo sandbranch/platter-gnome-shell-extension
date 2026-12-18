@@ -83,6 +83,7 @@
 .switch input:focus-visible, .segments button:focus-visible, .switcher button:focus-visible, .combo select:focus-visible { outline: 2px solid #f0a06a; outline-offset: 2px; }
 
 .picker {
+  position: relative;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px;
   max-height: 252px; overflow: auto; padding: 2px; scrollbar-width: thin;
 }

@@ -26,6 +26,11 @@ from PIL import Image
 src, dst = map(pathlib.Path, sys.argv[1:])
 for f in sorted(src.glob('*.png')):
     im = Image.open(f).convert('RGBA')
+    # Many themes draw in a corner of a larger canvas: crop to what is drawn.
+    box = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    if box:
+        pad = 8
+        im = im.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(im.width, box[2] + pad), min(im.height, box[3] + pad)))
     im.thumbnail((480, 480), Image.LANCZOS)
     im.save(dst / (f.stem + '.webp'), quality=82, method=6)
 PY

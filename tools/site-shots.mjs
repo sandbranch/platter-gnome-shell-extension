@@ -8,7 +8,7 @@
 //   NODE_PATH=/path/to/node_modules node tools/site-shots.mjs http://127.0.0.1:8799/ OUTDIR
 //
 // Needs playwright-core and a Chrome or Chromium (CHROME, default
-// /usr/bin/google-chrome). Writes OUTDIR/<id>.png at twice the theme's size.
+// /usr/bin/google-chrome). Writes OUTDIR/<id>.png at twice the theme's size, or larger for small ones.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright-core');  // require() honours NODE_PATH
 
@@ -27,6 +27,8 @@ for (const { id } of themes) {
         const theme = await loadTheme(new URL(`themes/${id}`, base).href);
         const w = new PlatterWidget(theme);
         w.element.id = 'shot';
+        // Small themes are drawn larger, so every picture is at least 480px on its long side.
+        w.element.style.zoom = Math.max(1, 240 / Math.max(w.width, w.height));
         document.body.append(w.element);
         w.update({
             title: t.title, artist: t.artist, album: t.album, genre: t.genre, year: t.year,

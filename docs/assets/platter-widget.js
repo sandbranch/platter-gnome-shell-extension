@@ -184,6 +184,8 @@ export class PlatterWidget {
             const el = document.createElement('button');
             el.type = 'button';
             el.className = 'platter-button';
+            // Nothing of the browser's own button may show, wherever it is drawn.
+            Object.assign(el.style, {border: '0', padding: '0', margin: '0', backgroundColor: 'transparent', appearance: 'none'});
             el.setAttribute('aria-label', {previous: 'Previous', play_pause: 'Play or pause',
                 next: 'Next', mute: 'Mute', quit: 'Quit'}[layer.action] || layer.action);
             el._states = layer.states || {};

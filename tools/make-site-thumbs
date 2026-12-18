@@ -1,0 +1,32 @@
+#!/bin/sh
+# Redraw the website's theme pictures (docs/assets/thumbs/<id>.webp): every
+# bundled theme drawn by the site's own port of the widget, holding one of the
+# site's freely licensed tracks, on a transparent background.
+#
+#   NODE_PATH=/path/to/node_modules tools/make-site-thumbs
+#
+# Needs node with playwright-core, Chrome or Chromium (CHROME=...), python3-pil.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'kill "$server" 2>/dev/null; rm -rf "${work:?}"' EXIT
+
+"$here/tools/make-site" "$work/site" >/dev/null
+port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+python3 -m http.server "$port" --bind 127.0.0.1 --directory "$work/site" >/dev/null 2>&1 &
+server=$!
+sleep 1
+mkdir "$work/png"
+node "$here/tools/site-shots.mjs" "http://127.0.0.1:$port/" "$work/png"
+
+rm -f "$here"/docs/assets/thumbs/*
+python3 - "$work/png" "$here/docs/assets/thumbs" <<'PY'
+import sys, pathlib
+from PIL import Image
+src, dst = map(pathlib.Path, sys.argv[1:])
+for f in sorted(src.glob('*.png')):
+    im = Image.open(f).convert('RGBA')
+    im.thumbnail((480, 480), Image.LANCZOS)
+    im.save(dst / (f.stem + '.webp'), quality=82, method=6)
+PY
+echo "$(ls "$here/docs/assets/thumbs" | wc -l) pictures in docs/assets/thumbs"

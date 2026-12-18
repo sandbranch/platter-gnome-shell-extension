@@ -205,7 +205,7 @@ const picker = prefs.querySelector('.picker');
 const select = prefs.querySelector('select[name=theme]');
 select.innerHTML = themes.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
 picker.innerHTML = themes.map(t => `<button type="button" data-id="${t.id}" title="${t.name}, by ${t.author}">
-    <img src="assets/thumbs/${t.id}.jpg" alt="" loading="lazy"><span>${t.name}</span></button>`).join('');
+    <img src="assets/thumbs/${t.id}.webp" alt="" loading="lazy"><span>${t.name}</span></button>`).join('');
 
 function chooseTheme(id, {scroll = true} = {}) {
     settings.theme = id;

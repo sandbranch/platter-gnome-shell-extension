@@ -15,31 +15,19 @@
 <meta property="og:image:alt" content="Platter drawing the Jesse theme on a butterfly wallpaper, with its preferences window beside it">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  /* Dark like the desktop at the top, with the preferences window's orange. */
   :root {
-    --bg: #f6f1e9;
-    --bg-raised: #ffffff;
-    --tile-bg: #e6dfd0;
-    --ink: #241f1a;
-    --ink-soft: #5a5248;
-    --line: #e2d8c8;
-    --accent: #c05a2c;
-    --accent-ink: #ffffff;
-    --code-bg: #efe6d6;
-    --shadow: 0 1px 2px rgba(36,31,26,0.06), 0 8px 24px rgba(36,31,26,0.06);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1b1815;
-      --bg-raised: #242019;
-      --tile-bg: #322d25;
-      --ink: #f2ece1;
-      --ink-soft: #b7ada0;
-      --line: #3a332a;
-      --accent: #e28a52;
-      --accent-ink: #1b1815;
-      --code-bg: #2a251e;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
-    }
+    color-scheme: dark;
+    --bg: #1c1c20;
+    --bg-raised: #26262b;
+    --tile-bg: #2a2a30;
+    --ink: #eeedf2;
+    --ink-soft: #aeadb8;
+    --line: #34343b;
+    --accent: #f0955c;
+    --accent-ink: #1c1c20;
+    --code-bg: #2a2a30;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
   }
 
   /* Served with the page (both OFL, licences in assets/fonts): Cantarell is
@@ -95,9 +83,9 @@
   .hero h1 { font-size: 2.6rem; line-height: 1.15; margin-bottom: 0.35em; }
   .hero .tagline { font-size: 1.15rem; color: var(--ink-soft); max-width: 46ch; }
   .hero .ctas { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .oneliner { margin: 22px 0 8px; display: flex; align-items: stretch; background: #2a251e; border-radius: 10px; overflow: hidden; }
-  .oneliner code { flex: 1; min-width: 0; color: #f4ede2; padding: 13px 15px; font-size: 0.88rem; overflow-x: auto; white-space: nowrap; background: none; }
-  .oneliner code::before { content: "$ "; color: #9c927f; }
+  .oneliner { margin: 22px 0 8px; display: flex; align-items: stretch; background: #111114; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .oneliner code { flex: 1; min-width: 0; color: #eeedf2; padding: 13px 15px; font-size: 0.88rem; overflow-x: auto; white-space: nowrap; background: none; }
+  .oneliner code::before { content: "$ "; color: #8a8995; }
   .oneliner button { border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 0.9rem; padding: 0 18px; cursor: pointer; }
   .oneliner button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
   .under { font-size: 0.9rem; color: var(--ink-soft); }
@@ -113,15 +101,6 @@
   .btn-primary:hover { opacity: 0.92; }
   .btn-ghost { border-color: var(--line); color: var(--ink); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
-  .hero-shot { margin: 0; }
-  .hero-shot img {
-    display: block; width: 100%; height: auto; border-radius: 14px;
-    border: 8px solid var(--bg-raised); box-shadow: 0 14px 40px rgba(36,31,26,0.22);
-    transform: rotate(1.5deg);
-  }
-  @media (prefers-color-scheme: dark) { .hero-shot img { box-shadow: 0 14px 40px rgba(0,0,0,0.55); } }
-  .hero-shot figcaption { text-align: center; margin-top: 14px; font-size: 0.85rem; color: var(--ink-soft); }
 
   section { padding: 40px 0; border-top: 1px solid var(--line); }
   section > .wrap > h2 { font-size: 1.7rem; margin-bottom: 0.6em; }
@@ -156,11 +135,11 @@
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; margin-top: 24px; }
   .tile { margin: 0; }
   .tile-frame {
-    aspect-ratio: 1 / 1; background: var(--tile-bg); border: 1px solid var(--line);
+    aspect-ratio: 1 / 1; background: var(--tile-bg) url(assets/tile-bg.jpg) center / cover; border: 1px solid var(--line);
     border-radius: 10px; display: flex; align-items: center; justify-content: center;
     overflow: hidden; box-shadow: var(--shadow);
   }
-  .tile-frame img { max-width: 92%; max-height: 92%; object-fit: contain; }
+  .tile-frame img { max-width: 88%; max-height: 88%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
   .tile[data-id] { cursor: pointer; }
   .tile figcaption { margin-top: 8px; display: flex; flex-direction: column; font-size: 0.82rem; }
   .tile-name { color: var(--ink); font-weight: 600; }
@@ -174,11 +153,9 @@
   }
   .pile img {
     height: 200px; width: auto; margin: 0 -10px; position: relative;
-    border-radius: 10px; border: 6px solid var(--bg-raised);
-    box-shadow: 0 10px 28px rgba(36,31,26,0.2);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55));
+    transition: transform 0.25s ease;
   }
-  @media (prefers-color-scheme: dark) { .pile img { box-shadow: 0 10px 28px rgba(0,0,0,0.5); } }
   .pile img:nth-child(1) { transform: rotate(-7deg) translateY(10px); z-index: 1; }
   .pile img:nth-child(2) { transform: rotate(4deg) translateY(-14px); z-index: 3; height: 230px; }
   .pile img:nth-child(3) { transform: rotate(-3deg) translateY(16px); z-index: 2; }
@@ -186,7 +163,7 @@
   .pile img:nth-child(5) { transform: rotate(-5deg) translateY(12px); z-index: 2; height: 170px; }
   .pile img:nth-child(6) { transform: rotate(3deg) translateY(-10px); z-index: 3; height: 220px; }
   .pile img:nth-child(7) { transform: rotate(-9deg) translateY(8px); z-index: 1; height: 190px; }
-  .pile img:hover { transform: rotate(0deg) scale(1.12); z-index: 10; box-shadow: 0 18px 44px rgba(36,31,26,0.3); }
+  .pile img:hover { transform: rotate(0deg) scale(1.12); z-index: 10; }
   @media (prefers-reduced-motion: reduce) { .pile img { transition: none; } }
   @media (max-width: 760px) {
     .pile img, .pile img:nth-child(n) { height: 130px; margin: 0 -8px; }
@@ -346,13 +323,13 @@
     </div>
 
     <div class="pile">
-      <img src="assets/thumbs/jesse.jpg" alt="Jesse theme">
-      <img src="assets/screenshots/mh1.png" alt="mH1 theme">
-      <img src="assets/thumbs/coversutra.jpg" alt="Coversutra theme">
-      <img src="assets/thumbs/platter-anno.jpg" alt="Anno theme">
-      <img src="assets/screenshots/glass.png" alt="Glass theme">
-      <img src="assets/screenshots/bulles.png" alt="Bulles theme">
-      <img src="assets/thumbs/holo.jpg" alt="Holo theme">
+      <img src="assets/thumbs/jesse.webp" alt="Jesse theme">
+      <img src="assets/thumbs/mh1.webp" alt="mH1 theme">
+      <img src="assets/thumbs/coversutra.webp" alt="Coversutra theme">
+      <img src="assets/thumbs/platter-anno.webp" alt="Anno theme">
+      <img src="assets/thumbs/glass.webp" alt="Glass theme">
+      <img src="assets/thumbs/bulles.webp" alt="Bulles theme">
+      <img src="assets/thumbs/holo.webp" alt="Holo theme">
     </div>
     <p class="pile-caption">Seven of the 82: Jesse, mH1, Coversutra, Anno, Glass, Bulles and Holo.</p>
   </div>
@@ -424,331 +401,331 @@ make install</code></pre>
     </p>
     <div class="gallery">
         <figure class="tile" data-id="45-controls" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/45-controls.jpg" alt="45 Controls theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/45-controls.webp" alt="45 Controls theme" loading="lazy"></div>
           <figcaption><span class="tile-name">45 Controls</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="aeroplay" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/aeroplay.jpg" alt="aeroplay theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/aeroplay.webp" alt="aeroplay theme" loading="lazy"></div>
           <figcaption><span class="tile-name">aeroplay</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="amana2music" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/amana2music.jpg" alt="AMANA2music theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/amana2music.webp" alt="AMANA2music theme" loading="lazy"></div>
           <figcaption><span class="tile-name">AMANA2music</span><span class="tile-author">athranz (port of mangosango&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="ambiance" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/ambiance.jpg" alt="Ambiance theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/ambiance.webp" alt="Ambiance theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Ambiance</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="badchoice-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/badchoice-2.jpg" alt="BadChoice theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/badchoice-2.webp" alt="BadChoice theme" loading="lazy"></div>
           <figcaption><span class="tile-name">BadChoice <span class="tile-id">(badchoice-2)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="badchoice-3" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/badchoice-3.jpg" alt="BadChoice theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/badchoice-3.webp" alt="BadChoice theme" loading="lazy"></div>
           <figcaption><span class="tile-name">BadChoice <span class="tile-id">(badchoice-3)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="badchoice" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/badchoice.jpg" alt="BadChoice theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/badchoice.webp" alt="BadChoice theme" loading="lazy"></div>
           <figcaption><span class="tile-name">BadChoice <span class="tile-id">(badchoice)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="box-of-tricks-by-d0od" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-by-d0od.jpg" alt="Box Of Tricks by d0od theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-by-d0od.webp" alt="Box Of Tricks by d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Box Of Tricks by d0od</span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
         <figure class="tile" data-id="box-of-tricks-mod-by-d0od-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-mod-by-d0od-2.jpg" alt="Box Of Tricks Mod By d0od theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-mod-by-d0od-2.webp" alt="Box Of Tricks Mod By d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Box Of Tricks Mod By d0od <span class="tile-id">(box-of-tricks-mod-by-d0od-2)</span></span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
         <figure class="tile" data-id="box-of-tricks-mod-by-d0od" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-mod-by-d0od.jpg" alt="Box Of Tricks Mod By d0od theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/box-of-tricks-mod-by-d0od.webp" alt="Box Of Tricks Mod By d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Box Of Tricks Mod By d0od <span class="tile-id">(box-of-tricks-mod-by-d0od)</span></span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
         <figure class="tile" data-id="bulles" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/bulles.jpg" alt="Bulles theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/bulles.webp" alt="Bulles theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Bulles</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="clips" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/clips.jpg" alt="Clips theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/clips.webp" alt="Clips theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Clips</span><span class="tile-author">theconso</span></figcaption>
         </figure>
         <figure class="tile" data-id="corner-left" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/corner-left.jpg" alt="Corner (Left) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/corner-left.webp" alt="Corner (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Corner (Left)</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="corner-right" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/corner-right.jpg" alt="Corner (Right) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/corner-right.webp" alt="Corner (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Corner (Right)</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="coversutra" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/coversutra.jpg" alt="Coversutra theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/coversutra.webp" alt="Coversutra theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Coversutra</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="cross-the-line" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/cross-the-line.jpg" alt="Cross The Line theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/cross-the-line.webp" alt="Cross The Line theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Cross The Line</span><span class="tile-author">jivebs</span></figcaption>
         </figure>
         <figure class="tile" data-id="cube-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/cube-coverz.jpg" alt="Cube (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/cube-coverz.webp" alt="Cube (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Cube (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="default-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/default-coverz.jpg" alt="Default (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/default-coverz.webp" alt="Default (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Default (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="dirty" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/dirty.jpg" alt="dirty theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/dirty.webp" alt="dirty theme" loading="lazy"></div>
           <figcaption><span class="tile-name">dirty</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="drk" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/drk.jpg" alt="DRK theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/drk.webp" alt="DRK theme" loading="lazy"></div>
           <figcaption><span class="tile-name">DRK</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="edge-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/edge-coverz.jpg" alt="Edge (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/edge-coverz.webp" alt="Edge (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Edge (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="faenza-alternate" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/faenza-alternate.jpg" alt="Faenza Alternate theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/faenza-alternate.webp" alt="Faenza Alternate theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Faenza Alternate</span><span class="tile-author">arturoilhuitemoc (Ihuitemoc)</span></figcaption>
         </figure>
         <figure class="tile" data-id="faenza-revisited" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/faenza-revisited.jpg" alt="Faenza Revisited theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/faenza-revisited.webp" alt="Faenza Revisited theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Faenza Revisited</span><span class="tile-author">alespana</span></figcaption>
         </figure>
         <figure class="tile" data-id="glass" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/glass.jpg" alt="Glass theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/glass.webp" alt="Glass theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Glass</span><span class="tile-author">noyth</span></figcaption>
         </figure>
         <figure class="tile" data-id="glassy" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/glassy.jpg" alt="Glassy theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/glassy.webp" alt="Glassy theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Glassy</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="gsm-dp-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/gsm-dp-2.jpg" alt="GSM DP theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/gsm-dp-2.webp" alt="GSM DP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">GSM DP <span class="tile-id">(gsm-dp-2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="gsm-dp" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/gsm-dp.jpg" alt="GSM DP theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/gsm-dp.webp" alt="GSM DP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">GSM DP <span class="tile-id">(gsm-dp)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="h-k-nowplaying" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/h-k-nowplaying.jpg" alt="H-K-nowplaying theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/h-k-nowplaying.webp" alt="H-K-nowplaying theme" loading="lazy"></div>
           <figcaption><span class="tile-name">H-K-nowplaying</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="holo" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/holo.jpg" alt="Holo theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/holo.webp" alt="Holo theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Holo</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="ics-1" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/ics-1.jpg" alt="ICS 1 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/ics-1.webp" alt="ICS 1 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">ICS 1</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="ics-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/ics-2.jpg" alt="ICS 2 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/ics-2.webp" alt="ICS 2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">ICS 2</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="intrepid-ibex-mockup-by-d0od" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/intrepid-ibex-mockup-by-d0od.jpg" alt="intrepid-ibex-mockup by d0od theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/intrepid-ibex-mockup-by-d0od.webp" alt="intrepid-ibex-mockup by d0od theme" loading="lazy"></div>
           <figcaption><span class="tile-name">intrepid-ibex-mockup by d0od</span><span class="tile-author">d0od</span></figcaption>
         </figure>
         <figure class="tile" data-id="ipod-dp" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/ipod-dp.jpg" alt="iPod DP theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/ipod-dp.webp" alt="iPod DP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">iPod DP</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="jesse" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/jesse.jpg" alt="Jesse theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/jesse.webp" alt="Jesse theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Jesse</span><span class="tile-author">speedracker (uploader)</span></figcaption>
         </figure>
         <figure class="tile" data-id="jet-lp" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/jet-lp.jpg" alt="Jet LP theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/jet-lp.webp" alt="Jet LP theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Jet LP</span><span class="tile-author">leonardomdq (port of Jet-Stream&#x27;s original Bowtie skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="last-fm" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/last-fm.jpg" alt="Last.fm theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/last-fm.webp" alt="Last.fm theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Last.fm</span><span class="tile-author">theconso (port of Clubberry&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="last-fm-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/last-fm-2.jpg" alt="Last.fm 2 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/last-fm-2.webp" alt="Last.fm 2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Last.fm 2</span><span class="tile-author">theconso (port of Clubberry&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="lgd-n12" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/lgd-n12.jpg" alt="LGD-N12 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/lgd-n12.webp" alt="LGD-N12 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">LGD-N12</span><span class="tile-author">lagadesk</span></figcaption>
         </figure>
         <figure class="tile" data-id="lucid-dark-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/lucid-dark-2.jpg" alt="Lucid-dark theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/lucid-dark-2.webp" alt="Lucid-dark theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lucid-dark <span class="tile-id">(lucid-dark-2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="lucid-dark" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/lucid-dark.jpg" alt="Lucid-dark theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/lucid-dark.webp" alt="Lucid-dark theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lucid-dark <span class="tile-id">(lucid-dark)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="lucid-light" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/lucid-light.jpg" alt="Lucid-light theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/lucid-light.webp" alt="Lucid-light theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lucid-light</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="lunatic" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/lunatic.jpg" alt="Lunatic theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/lunatic.webp" alt="Lunatic theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Lunatic</span><span class="tile-author">gabriela2400</span></figcaption>
         </figure>
         <figure class="tile" data-id="mh1" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/mh1.jpg" alt="mH1 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/mh1.webp" alt="mH1 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">mH1</span><span class="tile-author">raizon1</span></figcaption>
         </figure>
         <figure class="tile" data-id="mini-down" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/mini-down.jpg" alt="Mini (Down) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/mini-down.webp" alt="Mini (Down) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini (Down)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="mini-small-left" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/mini-small-left.jpg" alt="Mini Small (Left) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/mini-small-left.webp" alt="Mini Small (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini Small (Left)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="mini-small-right" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/mini-small-right.jpg" alt="Mini Small (Right) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/mini-small-right.webp" alt="Mini Small (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini Small (Right)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="mini-up" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/mini-up.jpg" alt="Mini (Up) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/mini-up.webp" alt="Mini (Up) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Mini (Up)</span><span class="tile-author">gabriela2400 (port of superherothomas&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="nowplaying-default" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/nowplaying-default.jpg" alt="NowPlaying Default theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/nowplaying-default.webp" alt="NowPlaying Default theme" loading="lazy"></div>
           <figcaption><span class="tile-name">NowPlaying Default</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="nowplaying-reflective-black" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/nowplaying-reflective-black.jpg" alt="Reflective Black theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/nowplaying-reflective-black.webp" alt="Reflective Black theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Reflective Black</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="orbital" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/orbital.jpg" alt="Orbital theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/orbital.webp" alt="Orbital theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Orbital</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="photo" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/photo.jpg" alt="Photo theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/photo.webp" alt="Photo theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Photo</span><span class="tile-author">Giorgi "DrAcid" Maghlakelidze</span></figcaption>
         </figure>
         <figure class="tile" data-id="plastic-beach-dark" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-dark.jpg" alt="Plastic Beach (Dark) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-dark.webp" alt="Plastic Beach (Dark) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (Dark)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="plastic-beach-light" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-light.jpg" alt="Plastic Beach (Light) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-light.webp" alt="Plastic Beach (Light) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (Light)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="plastic-beach-punched" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-punched.jpg" alt="Plastic Beach (Punched) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-punched.webp" alt="Plastic Beach (Punched) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (Punched)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="plastic-beach-white" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-white.jpg" alt="Plastic Beach (White) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/plastic-beach-white.webp" alt="Plastic Beach (White) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastic Beach (White)</span><span class="tile-author">gabriela2400 (port of OtisBee&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="plastico" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/plastico.jpg" alt="Plastico theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/plastico.webp" alt="Plastico theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastico</span><span class="tile-author">leonardomdq (port of AquaTemple&#x27;s original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="plastik-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/plastik-coverz.jpg" alt="Plastik (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/plastik-coverz.webp" alt="Plastik (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Plastik (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="platter-anno" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/platter-anno.jpg" alt="Anno theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/platter-anno.webp" alt="Anno theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Anno</span><span class="tile-author">Platter</span></figcaption>
         </figure>
         <figure class="tile" data-id="gloobus-plain-simple" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/gloobus-plain-simple.jpg" alt="Gloobus Plain &amp; Simple theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/gloobus-plain-simple.webp" alt="Gloobus Plain &amp; Simple theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Gloobus Plain &amp; Simple</span><span class="tile-author">Platter</span></figcaption>
         </figure>
         <figure class="tile" data-id="pocket-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/pocket-coverz.jpg" alt="Pocket (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/pocket-coverz.webp" alt="Pocket (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Pocket (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="polaroid" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/polaroid.jpg" alt="polaroid theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/polaroid.webp" alt="polaroid theme" loading="lazy"></div>
           <figcaption><span class="tile-name">polaroid</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="postcard-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/postcard-2.jpg" alt="Postcard theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/postcard-2.webp" alt="Postcard theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Postcard <span class="tile-id">(postcard-2)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="postcard" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/postcard.jpg" alt="Postcard theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/postcard.webp" alt="Postcard theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Postcard <span class="tile-id">(postcard)</span></span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="retro-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/retro-coverz.jpg" alt="Retro (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/retro-coverz.webp" alt="Retro (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Retro (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="round" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/round.jpg" alt="Round theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/round.webp" alt="Round theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Round</span><span class="tile-author">theconso</span></figcaption>
         </figure>
         <figure class="tile" data-id="shiki-cd-case-1-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/shiki-cd-case-1-2.jpg" alt="Shiki CD Case 1.2 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/shiki-cd-case-1-2.webp" alt="Shiki CD Case 1.2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Shiki CD Case 1.2</span><span class="tile-author">d0od + Kshegyaj</span></figcaption>
         </figure>
         <figure class="tile" data-id="simple-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/simple-2.jpg" alt="simple theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/simple-2.webp" alt="simple theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simple</span><span class="tile-author">Jordi Puigdellivol Hernandez (BadChoice)</span></figcaption>
         </figure>
         <figure class="tile" data-id="simple-alezzacreative" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/simple-alezzacreative.jpg" alt="Simple (alezzacreative) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/simple-alezzacreative.webp" alt="Simple (alezzacreative) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Simple (alezzacreative)</span><span class="tile-author">alezzacreative (MUSTAPHA ASBBAR)</span></figcaption>
         </figure>
         <figure class="tile" data-id="simpleone-dark" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/simpleone-dark.jpg" alt="simpleOne-dark theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/simpleone-dark.webp" alt="simpleOne-dark theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne-dark</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="simpleone-v2-2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/simpleone-v2-2.jpg" alt="simpleOne_v2 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/simpleone-v2-2.webp" alt="simpleOne_v2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne_v2 <span class="tile-id">(simpleone-v2-2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="simpleone-v2-3" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/simpleone-v2-3.jpg" alt="simpleOne_v2 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/simpleone-v2-3.webp" alt="simpleOne_v2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne_v2 <span class="tile-id">(simpleone-v2-3)</span></span><span class="tile-author">cowanh00 (modification); NowPlaying screenlet by magicrobomonkey, extended by vrunner</span></figcaption>
         </figure>
         <figure class="tile" data-id="simpleone-v2" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/simpleone-v2.jpg" alt="simpleOne_v2 theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/simpleone-v2.webp" alt="simpleOne_v2 theme" loading="lazy"></div>
           <figcaption><span class="tile-name">simpleOne_v2 <span class="tile-id">(simpleone-v2)</span></span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="snowcover-pro" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/snowcover-pro.jpg" alt="SnowCover Pro theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/snowcover-pro.webp" alt="SnowCover Pro theme" loading="lazy"></div>
           <figcaption><span class="tile-name">SnowCover Pro</span><span class="tile-author">leonardomdq</span></figcaption>
         </figure>
         <figure class="tile" data-id="sticked-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/sticked-coverz.jpg" alt="Sticked (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/sticked-coverz.webp" alt="Sticked (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Sticked (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="sweeth-bleu" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/sweeth-bleu.jpg" alt="Sweeth_Bleu theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/sweeth-bleu.webp" alt="Sweeth_Bleu theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Sweeth_Bleu</span><span class="tile-author">NowPlaying screenlet (magicrobomonkey, vrunner)</span></figcaption>
         </figure>
         <figure class="tile" data-id="tooltip-coverz" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/tooltip-coverz.jpg" alt="Tooltip (coverz) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/tooltip-coverz.webp" alt="Tooltip (coverz) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">Tooltip (coverz)</span><span class="tile-author">mickyz</span></figcaption>
         </figure>
         <figure class="tile" data-id="trickline-black-left" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/trickline-black-left.jpg" alt="TrickLine Black (Left) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/trickline-black-left.webp" alt="TrickLine Black (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Black (Left)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="trickline-black-right" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/trickline-black-right.jpg" alt="TrickLine Black (Right) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/trickline-black-right.webp" alt="TrickLine Black (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Black (Right)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="trickline-rainbow-left" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/trickline-rainbow-left.jpg" alt="TrickLine Rainbow (Left) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/trickline-rainbow-left.webp" alt="TrickLine Rainbow (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Rainbow (Left)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="trickline-rainbow-right" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/trickline-rainbow-right.jpg" alt="TrickLine Rainbow (Right) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/trickline-rainbow-right.webp" alt="TrickLine Rainbow (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Rainbow (Right)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="trickline-silver-left" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/trickline-silver-left.jpg" alt="TrickLine Silver (Left) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/trickline-silver-left.webp" alt="TrickLine Silver (Left) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Silver (Left)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
         <figure class="tile" data-id="trickline-silver-right" title="Put it on the desktop above">
-          <div class="tile-frame"><img src="assets/thumbs/trickline-silver-right.jpg" alt="TrickLine Silver (Right) theme" loading="lazy"></div>
+          <div class="tile-frame"><img src="assets/thumbs/trickline-silver-right.webp" alt="TrickLine Silver (Right) theme" loading="lazy"></div>
           <figcaption><span class="tile-name">TrickLine Silver (Right)</span><span class="tile-author">gabriela2400 (port of Slifer2006's original CD Art Display skin)</span></figcaption>
         </figure>
     </div>

@@ -53,13 +53,20 @@ export function unregisterBundled() {
     bundled = null;
 }
 
-/** Where themes are looked for, nearest first, as URIs. */
+/**
+ * Where themes are looked for, nearest first, as URIs: the extra directory,
+ * ~/.local/share/platter/themes, the same under each system data directory
+ * (/usr/share/platter/themes is where a themes package installs), then the
+ * bundled themes.
+ */
 export function searchPaths(extensionPath, extraPath, bundled) {
     const paths = [];
     if (extraPath)
         paths.push(fileOf(extraPath).get_uri());
-    paths.push(Gio.File.new_for_path(
-        GLib.build_filenamev([GLib.get_user_data_dir(), 'platter', 'themes'])).get_uri());
+    for (const dir of [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()]) {
+        paths.push(Gio.File.new_for_path(
+            GLib.build_filenamev([dir, 'platter', 'themes'])).get_uri());
+    }
     paths.push(bundled ? RESOURCE_THEMES
         : Gio.File.new_for_path(GLib.build_filenamev([extensionPath, 'themes'])).get_uri());
     return paths;

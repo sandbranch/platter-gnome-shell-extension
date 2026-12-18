@@ -36,8 +36,8 @@ export default class PlatterPreferences extends ExtensionPreferences {
         const group = new Adw.PreferencesGroup({
             title: _('Theme'),
             description: _('Themes are read from the extension, from ' +
-                '~/.local/share/platter/themes, and from an extra directory if ' +
-                'you name one.'),
+                '~/.local/share/platter/themes, from /usr/share/platter/themes, and ' +
+                'from an extra directory if you name one.'),
         });
         page.add(group);
 

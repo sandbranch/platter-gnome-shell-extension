@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Themes are also read from `platter/themes` under each system data
+  directory, so `/usr/share/platter/themes`, where a package of extra
+  themes installs them for every user. They rank after
+  `~/.local/share/platter/themes` and before the bundled themes.
+
 ## 0.2.2 (2026-12-18)
 
 - The bundled themes ship compiled into one resource file,

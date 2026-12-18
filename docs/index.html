@@ -75,8 +75,13 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
   header.site {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 20px 24px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px;
+    padding: 14px 24px;
+  }
+  header.site h1 { margin: 0; text-align: center; font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.2; }
+  @media (max-width: 760px) {
+    header.site { grid-template-columns: auto auto; gap: 8px 16px; justify-content: space-between; }
+    header.site h1 { grid-row: 2; grid-column: 1 / -1; text-align: left; }
   }
   .wordmark { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 600; color: var(--ink); text-decoration: none; }
   .wordmark .disc { width: 22px; height: 22px; }
@@ -84,8 +89,6 @@
   header.site nav a:hover { color: var(--accent); }
 
   .hero { padding: 28px 0 32px; }
-  .headline { padding-top: 4px; padding-bottom: 22px; }
-  .headline h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.15; margin: 0; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
   .hero .try { color: var(--ink); font-size: 1.05rem; margin: 0; }
   @media (max-width: 800px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -210,6 +213,7 @@
     </svg>
     Platter
   </a>
+  <h1>Album art, back on your desktop!</h1>
   <nav>
     <a href="#themes">Themes</a>
     <a href="#install">Install</a>
@@ -218,7 +222,6 @@
 </header>
 
 <div id="top"></div>
-<div class="headline wrap"><h1>Album art, back on your desktop!</h1></div>
 <div class="desk" id="try">
   <div class="desk-inner">
     <div class="home" aria-hidden="true"></div>

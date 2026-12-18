@@ -12,6 +12,7 @@ out=${1:?usage: tools/make-site OUTDIR}
 
 rm -rf "${out:?}"
 mkdir -p "$out/themes"
+out=$(cd "$out" && pwd)   # the copies below run from inside each theme folder
 cp -r "$here/docs/." "$out/"
 
 # The screenshot and thumbnail are for the preferences window and the

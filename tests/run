@@ -3,21 +3,24 @@ set -u
 S="gsettings --schemadir $PLATTER_DIR/schemas"
 K=org.gnome.shell.extensions.platter
 gsettings set org.gnome.shell enabled-extensions "['platter@sandbranch.github.io', 'platter-probe@sandbranch.github.io']"
-gsettings set org.gnome.shell disable-extension-version-validation true
 $S set $K show-when-no-player true
 $S set $K placement floating
+# The pointer starts in the corner that opens the overview.
+gsettings set org.gnome.desktop.interface enable-hot-corners false
 
-gjs -m /tests/player.js &
+gjs -m /tests/player.js 2>/out/player.log &
 gnome-shell --headless --virtual-monitor 1280x800 >/out/shell.log 2>&1 &
 for i in $(seq 60); do
 	gdbus introspect --session --dest org.sandbranch.PlatterProbe --object-path /org/sandbranch/PlatterProbe >/dev/null 2>&1 && break
 	sleep 0.5
 done
+gdbus introspect --session --dest org.sandbranch.PlatterProbe --object-path /org/sandbranch/PlatterProbe >/dev/null 2>&1 ||
+	{ echo "FAIL  the shell started"; tail -20 /out/shell.log; exit 1; }
 sleep 3
 
 FAILED=0
 probe() { gdbus call --session --dest org.sandbranch.PlatterProbe --object-path /org/sandbranch/PlatterProbe \
-	--method org.sandbranch.PlatterProbe.$1 "${@:2}"; }
+	--method org.sandbranch.PlatterProbe.$1 -- "${@:2}"; }
 check() {
 	local got; got=$(probe State | E="$2" python3 -c "
 import ast, json, os, sys
@@ -37,9 +40,30 @@ check "a scaled theme draws from the raster cache" "'/platter/raster/' in styles
 theme aeroplay 1.0
 check "switching themes redraws" "'/themes/aeroplay/' in styles"
 check "the track title is shown" "'Test Track' in s['texts']"
+presses() { grep -c PlayPause /out/player.log; }
+at() { probe State | python3 -c "
+import ast, json, sys
+print(*json.loads(ast.literal_eval(sys.stdin.read())[0])['$1'])"; }
+theme platter-anno 1.0
+probe Click $(at playButton) 1 >/dev/null; sleep 1
+[ "$(presses)" = 1 ] && echo "PASS  a click on play reaches the player" || { echo "FAIL  a click on play reaches the player"; FAILED=1; }
+
+before=$($S get $K position-x)
+probe Drag $(at corner) -120 -90 >/dev/null; sleep 1
+after=$($S get $K position-x)
+[ "$after" = $((before + 120)) ] && echo "PASS  dragging moves the widget and is remembered" || { echo "FAIL  drag: $before to $after"; FAILED=1; }
+
+probe Click $(at corner) 2 >/dev/null; sleep 2
+probe Screenshot /out/lyrics.png >/dev/null
+check "a middle click shows the lyrics, at the right line" "s['lyrics'] == 'The line at twenty-five'"
+probe Click $(at corner) 2 >/dev/null; sleep 1
+check "and another hides them" "s['lyrics'] is None"
+
+theme lunatic 1.0
+check "a bundled font stands in for one the theme wants" "'Bebas Neue' in s['fonts']"
 theme no-such-theme 1.0
 check "a missing theme falls back to the default" "s['layers'] > 0"
-if grep -E "JS ERROR|Platter.*(could not|failed)|Extension platter" /out/shell.log; then
+if grep -E "JS ERROR|Platter.*(could not|failed|refused)|Extension platter" /out/shell.log; then
 	echo "FAIL  the shell log is clean"; FAILED=1
 else
 	echo "PASS  the shell log is clean"

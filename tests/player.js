@@ -25,12 +25,18 @@ const player = {
         'mpris:artUrl': new GLib.Variant('s', 'file:///tmp/art.png'),
         'xesam:title': new GLib.Variant('s', 'Test Track'),
         'xesam:artist': new GLib.Variant('as', ['Test Artist']),
+        'xesam:asText': new GLib.Variant('s', ['[ar:Test Artist]', '[00:05.00]The line at five',
+            '[00:25.00]The line at twenty-five', '[00:45.00]The line at forty-five'].join('\n')),
         'xesam:album': new GLib.Variant('s', 'Test Album'),
     },
-    PlayPause() {}, Next() {}, Previous() {},
+    PlayPause() {
+        printerr('PlayPause');
+    },
+    Next() {}, Previous() {},
 };
 const info = Gio.DBusNodeInfo.new_for_xml(XML);
-for (const iface of info.interfaces)
-    Gio.DBusExportedObject.wrapJSObject(iface, player).export(Gio.DBus.session, '/org/mpris/MediaPlayer2');
+// Held on to, or they are garbage collected and the player goes quiet.
+const exported = info.interfaces.map(iface => Gio.DBusExportedObject.wrapJSObject(iface, player));
+exported.forEach(object => object.export(Gio.DBus.session, '/org/mpris/MediaPlayer2'));
 Gio.bus_own_name(Gio.BusType.SESSION, 'org.mpris.MediaPlayer2.testplayer', 0, null, null, null);
 new GLib.MainLoop(null, false).run();

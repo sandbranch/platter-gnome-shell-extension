@@ -1,1 +1,1 @@
-{"uuid": "platter-probe@sandbranch.github.io", "name": "probe", "description": "test", "shell-version": ["50"]}
+{"uuid": "platter-probe@sandbranch.github.io", "name": "probe", "description": "test", "shell-version": ["48", "49", "50", "51"]}

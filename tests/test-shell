@@ -8,13 +8,18 @@
 # A .deb is unpacked and found where a system-wide install would be, through
 # XDG_DATA_DIRS, rather than per user.
 #
+# DISTRO picks the image, and with it the shell: debian:13 has GNOME Shell 48,
+# ubuntu:26.04 (the default) has 50 and ubuntu:26.10 has 51.
+#
 # With TEST_OUT=DIR, the shell log and screenshots are left in DIR.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 BUNDLE=$(realpath "${1:-$HERE/../build/platter@sandbranch.github.io.shell-extension.zip}")
 OUT=${TEST_OUT:-$(mktemp -d)}
 mkdir -p "$OUT"
-docker build -q -t platter-shell:26.04 "$HERE" >/dev/null
+DISTRO=${DISTRO:-ubuntu:26.04}
+IMAGE=platter-shell:${DISTRO//:/-}
+docker build -q --build-arg "DISTRO=$DISTRO" -t "$IMAGE" "$HERE" >/dev/null
 docker run --rm -u "$(id -u):$(id -g)" -v "$BUNDLE:/bundle.${BUNDLE##*.}:ro" -v "$HERE:/tests:ro" \
-	-v "$OUT:/out" platter-shell:26.04 bash /tests/inside
+	-v "$OUT:/out" "$IMAGE" bash /tests/inside
 echo "logs and screenshots: $OUT"

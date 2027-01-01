@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 (2027-01-01)
+
+- The same as 0.3.0, in a smaller bundle: extensions.gnome.org refused that
+  one for its unpacked size. The bundled themes are compressed inside
+  `themes.gresource`, and Open Sans comes without its unused widths.
+- `make pack` fails if the bundle is over that limit.
+
 ## 0.3.0 (2027-01-01)
 
 - GNOME Shell 51 is supported.

@@ -10,6 +10,7 @@ SOURCE   := extension
 BUILD    := build
 BUNDLE   := $(BUILD)/$(UUID).shell-extension.zip
 INSTALLED := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
+MAX_UNPACKED := 5242880
 SCHEMA   := schemas/org.gnome.shell.extensions.platter.gschema.xml
 
 # Directories that gnome-extensions pack does not know about on its own.
@@ -42,13 +43,16 @@ pack: $(BUNDLE)
 # full-size pictures stay in the repository - the author's own screenshot where
 # there is one, a render from tools/preview.py where there is not - without
 # riding along in the bundle. Only the 320px thumbnail ships. The widget never
-# reads any of them, they are most of the weight, and extensions.gnome.org will
-# not take a bundle over 5MB.
+# reads any of them, and they are most of the weight. The same goes for
+# port.json, the porter's own account of a conversion.
+#
+# extensions.gnome.org takes no bundle whose files add up to more than 5 MiB
+# unpacked, whatever the zip itself weighs, so that is what is checked.
 $(BUNDLE): $(SOURCES) | $(BUILD)
 	rm -rf $(BUILD)/$(SOURCE)
 	mkdir -p $(BUILD)
 	cp -a $(SOURCE) $(BUILD)/$(SOURCE)
-	find $(BUILD)/$(SOURCE)/themes \( -name 'screenshot.*' -o -name 'preview.png' \) -delete
+	find $(BUILD)/$(SOURCE)/themes \( -name 'screenshot.*' -o -name 'preview.png' -o -name 'port.json' \) -delete
 	rm -rf $(BUILD)/$(SOURCE)/tools
 	rm -f $(BUILD)/$(SOURCE)/lib/cli.js
 	find $(BUILD)/$(SOURCE) -name 'gschemas.compiled' -delete
@@ -58,8 +62,9 @@ $(BUNDLE): $(SOURCES) | $(BUILD)
 		--podir=$(CURDIR)/po --gettext-domain=platter \
 		--out-dir=$(BUILD) --force
 	@echo
-	@printf 'bundle: %s  (extensions.gnome.org allows 5M)\n' \
-		"$$(du -h $(BUNDLE) | cut -f1)"
+	@size=$$(unzip -l $(BUNDLE) | tail -n 1 | awk '{print $$1}'); \
+	echo "bundle: $$size bytes unpacked (extensions.gnome.org allows $(MAX_UNPACKED))"; \
+	if [ "$$size" -gt $(MAX_UNPACKED) ]; then rm -f $(BUNDLE); exit 1; fi
 
 $(BUILD):
 	mkdir -p $(BUILD)

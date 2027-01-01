@@ -3,7 +3,8 @@
 Platter ships four typefaces, in `extension/fonts/`, each under the SIL Open
 Font License with its license beside it: **Bebas Neue**, **Open Sans**,
 **Raleway** and **Sansation**, all taken from
-[Google Fonts](https://github.com/google/fonts). They are loaded into GNOME
+[Google Fonts](https://github.com/google/fonts). Open Sans is cut down to its
+normal width, which is all the themes use. They are loaded into GNOME
 Shell when Platter starts and are not installed on your system. They are used
 where a theme names them, and as the nearest free face for some fonts that
 cannot ship: Bebas Neue for Bebas and DIRT2 DEATH, and Open Sans for Droid

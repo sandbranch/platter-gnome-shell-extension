@@ -5,7 +5,9 @@
 #   tools/make-gresource THEMES_DIR OUTPUT
 #
 # The files land under /io/github/sandbranch/platter/themes/, where
-# lib/theme.js looks for them.
+# lib/theme.js looks for them. They are compressed, which GIO undoes as it reads:
+# extensions.gnome.org limits the unpacked size of a bundle, and many of the
+# old PNGs were saved with little compression of their own.
 set -eu
 themes=$1
 out=$2
@@ -18,7 +20,7 @@ trap 'rm -f "$xml"' EXIT
     echo '  <gresource prefix="/io/github/sandbranch/platter/themes">'
     (cd "$themes" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) |
         sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' \
-            -e 's|.*|    <file>&</file>|'
+            -e 's|.*|    <file compressed="true">&</file>|'
     echo '  </gresource>'
     echo '</gresources>'
 } > "$xml"

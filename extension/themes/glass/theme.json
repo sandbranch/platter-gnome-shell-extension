@@ -12,7 +12,8 @@
     "license": "CC BY-SA 3.0",
     "original_app": "covergloobus",
     "upstream_author": null,
-    "distribution": "non-free"
+    "distribution": "free",
+    "license_note": "stated in skin.xml itself: \"Glass CoverGloobus theme by noyth (http://noyth.deviantart.com) / CC BY-SA 3.0\""
   },
   "fonts": [
     {

@@ -12,7 +12,8 @@
     "license": "CC BY 3.0",
     "original_app": "covergloobus",
     "upstream_author": null,
-    "distribution": "non-free"
+    "distribution": "free",
+    "license_note": "stated directly on the DeviantArt page: \"Creative Commons Attribution 3.0 License\""
   },
   "fonts": [
     {

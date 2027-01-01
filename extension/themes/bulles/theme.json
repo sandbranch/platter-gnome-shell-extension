@@ -12,7 +12,8 @@
     "license": "attribution-required",
     "original_app": "covergloobus",
     "upstream_author": null,
-    "distribution": "non-free"
+    "distribution": "free",
+    "license_note": "skin.xml comment: \"this theme is free to distribute, mod and such as long as you accredit it back to MUSTAPHA ASBBAR\""
   },
   "fonts": [
     {

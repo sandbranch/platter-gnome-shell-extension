@@ -1,7 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2027-01-01)
 
+- GNOME Shell 51 is supported.
+- Lyrics, on a middle click, as CoverGloobus had them. They come from the
+  player or from a `.lrc` or `.txt` file beside the music, and a `.lrc`
+  follows the song. Nothing is looked up online.
+- Four free fonts come with Platter: Bebas Neue, Open Sans, Raleway and
+  Sansation. Themes that name them, or a font they stand in for, no longer
+  fall back to the system font. Nothing is installed on your system.
+- The preferences say which of a theme's fonts are missing, and what is
+  used instead.
+- Only the primary button drags the widget.
+- Bulles, Cross The Line, Faenza Revisited, Glass and mH1 were marked
+  non-free in their own `theme.json`, though each author's terms allow
+  sharing and changing them. The label is corrected and the terms quoted.
+- `tests/test-shell` runs on GNOME Shell 48, 50 and 51, and clicks, drags
+  and middle-clicks the widget.
 - Themes are also read from `platter/themes` under each system data
   directory, so `/usr/share/platter/themes`, where a package of extra
   themes installs them for every user. They rank after

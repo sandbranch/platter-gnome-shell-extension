@@ -90,7 +90,8 @@ Things worth knowing before you start:
 - **Colours are `#RRGGBBAA`**: eight digits, alpha included. Six will be
   rejected.
 - **`id` should match the folder name.** If it doesn't, Platter uses the folder.
-- **Fonts are named, never bundled.** Say the family; the user installs it.
+- **Fonts are named, never bundled in a theme.** Say the family; Platter brings
+  a few free ones itself, and the user installs any other.
   Shipping a font file inside a theme is almost never something you have the
   right to do. See [fonts.md](fonts.md).
 

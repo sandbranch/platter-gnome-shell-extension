@@ -15,14 +15,14 @@ say() { printf '%s\n' "$*"; }
 fail() { say "Platter: $*" >&2; exit 1; }
 
 command -v gnome-extensions >/dev/null 2>&1 ||
-    fail "gnome-extensions was not found. Platter needs GNOME Shell 48, 49 or 50."
+    fail "gnome-extensions was not found. Platter needs GNOME Shell 48, 49, 50 or 51."
 command -v curl >/dev/null 2>&1 || fail "curl was not found."
 
 shell=$(gnome-shell --version 2>/dev/null | grep -o '[0-9][0-9]*' | head -1 || true)
 case "$shell" in
-    48|49|50) ;;
+    48|49|50|51) ;;
     "") say "Could not tell which GNOME Shell this is; installing anyway." ;;
-    *) fail "this is GNOME Shell $shell, and Platter supports 48, 49 and 50." ;;
+    *) fail "this is GNOME Shell $shell, and Platter supports 48, 49, 50 and 51." ;;
 esac
 
 url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" |

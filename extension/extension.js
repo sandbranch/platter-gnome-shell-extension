@@ -1,13 +1,16 @@
 /* Platter - the album art of whatever is playing, on your desktop. */
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {PlayerWatcher} from './lib/mpris.js';
 import {PlatterWidget} from './lib/widget.js';
+import * as Fonts from './lib/fonts.js';
+import * as Lyrics from './lib/lyrics.js';
 import * as Theme from './lib/theme.js';
 
 /* Named window edge that must stay reachable, in pixels, when a stale
@@ -29,6 +32,7 @@ function clampToMonitor(x, y, width, height, monitor) {
 export default class PlatterExtension extends Extension {
     enable() {
         this._bundled = Theme.registerBundled(this.path);
+        Fonts.addBundled(this.path, global.stage.create_pango_context().get_font_map());
         this._generation = 0;
         this._settings = this.getSettings();
         this._watcher = new PlayerWatcher();
@@ -44,6 +48,7 @@ export default class PlatterExtension extends Extension {
             'changed::anchor', () => this._position(),
             'changed::scale', () => this._rebuild(),
             'changed::opacity', () => this._applyOpacity(),
+            'changed::show-lyrics', () => this._updateLyrics(),
             'changed::preferred-player',
             () => this._watcher.setPreferred(this._settings.get_string('preferred-player')),
             this);
@@ -95,6 +100,7 @@ export default class PlatterExtension extends Extension {
         }
         this._widget.destroy();
         this._widget = null;
+        this._cancelLyrics();
     }
 
     /** Load the configured theme and put a widget on screen. */
@@ -205,6 +211,7 @@ export default class PlatterExtension extends Extension {
             return;
         const track = this._watcher.track;
         this._widget.update(track, this._watcher.progress);
+        this._updateLyrics();
 
         const noPlayer = this._watcher.players.length === 0;
         const stopped = track.status !== 'Playing';
@@ -212,6 +219,51 @@ export default class PlatterExtension extends Extension {
             (noPlayer && !this._settings.get_boolean('show-when-no-player')) ||
             (stopped && this._settings.get_boolean('hide-when-stopped'));
         this._widget.visible = !hide;
+        this._placeLyrics();
+    }
+
+    _cancelLyrics() {
+        this._lyricsCancellable?.cancel();
+        this._lyricsCancellable = null;
+        this._lyricsKey = null;
+    }
+
+    /* Runs on every update, so lyrics are only looked up when the track is not
+     * the one they were last looked up for. */
+    async _updateLyrics() {
+        if (!this._widget)
+            return;
+        if (!this._settings.get_boolean('show-lyrics')) {
+            this._cancelLyrics();
+            this._widget.hideLyrics();
+            return;
+        }
+        const track = this._watcher.track;
+        const key = [track.url, track.title, track.artist, track.lyrics].join('\n');
+        if (key === this._lyricsKey)
+            return;
+        this._cancelLyrics();
+        this._lyricsKey = key;
+        const cancellable = this._lyricsCancellable = new Gio.Cancellable();
+
+        let lines = [];
+        try {
+            lines = await Lyrics.load(track, cancellable);
+        } catch (e) {
+            if (!cancellable.is_cancelled())
+                logError(e, 'Platter: could not read the lyrics');
+        }
+        if (cancellable.is_cancelled())
+            return;
+        this._widget.showLyrics(lines, _('No lyrics for this track'));
+        this._widget.update(this._watcher.track, this._watcher.progress);
+        this._placeLyrics();
+    }
+
+    _placeLyrics() {
+        const monitor = this._monitor();
+        if (monitor)
+            this._widget.placeLyrics(monitor);
     }
 
     _applyOpacity() {
@@ -247,6 +299,7 @@ export default class PlatterExtension extends Extension {
 
         const [clampedX, clampedY] = clampToMonitor(x, y, width, height, monitor);
         this._widget.set_position(Math.round(clampedX), Math.round(clampedY));
+        this._placeLyrics();
     }
 
     /** Drag to move, unless locked. Where it lands is where it stays. */
@@ -255,6 +308,13 @@ export default class PlatterExtension extends Extension {
         let startX = 0, startY = 0, originX = 0, originY = 0;
 
         widget.connectObject('button-press-event', (actor, event) => {
+            // CoverGloobus showed the lyrics on a middle click.
+            if (event.get_button() === Clutter.BUTTON_MIDDLE) {
+                this._settings.set_boolean('show-lyrics', !this._settings.get_boolean('show-lyrics'));
+                return Clutter.EVENT_STOP;
+            }
+            if (event.get_button() !== Clutter.BUTTON_PRIMARY)
+                return Clutter.EVENT_PROPAGATE;
             if (this._settings.get_boolean('locked'))
                 return Clutter.EVENT_PROPAGATE;
             // A press on a control belongs to that control. St.Button holds

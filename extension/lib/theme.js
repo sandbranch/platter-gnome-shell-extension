@@ -90,10 +90,16 @@ export async function listThemes(paths) {
             const uri = fileOf(base).get_child(id).get_uri();
             const theme = await load(uri);
             if (theme)
-                found.set(id, {id, name: theme.name || id, uri});
+                found.set(id, {id, name: theme.name || id, uri, fonts: fontNames(theme)});
         }
     }
     return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/* Sans is fontconfig's name for the default font, not a font to go and get. */
+function fontNames(theme) {
+    return [...new Set(theme.layers.map(layer => layer.font?.family))]
+        .filter(name => typeof name === 'string' && name !== 'Sans');
 }
 
 export function find(id, paths) {

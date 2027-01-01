@@ -54,6 +54,14 @@ License: various
  Every bundled theme ships under terms that allow redistribution and
  modification. Who made each one, where it came from and under which terms
  is in /usr/share/doc/$name/credits.md.
+
+Files: usr/share/gnome-shell/extensions/$uuid/fonts/*
+Copyright: 2010 Dharma Type (Bebas Neue)
+           2010 The Raleway Project Authors
+           2011 Bernd Montag (Sansation)
+           2020 The Open Sans Project Authors
+License: OFL-1.1
+ The full license is beside each font, as OFL-*.txt.
 COPY
 
 chmod -R u=rwX,go=rX "$stage"

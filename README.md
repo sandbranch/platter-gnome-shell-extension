@@ -18,7 +18,7 @@ It is **GNOME Shell only**: there is no KDE, Xfce or standalone version.
 
 ## Get it
 
-Platter needs GNOME Shell 48, 49 or 50, and installs from here: it isn't on
+Platter needs GNOME Shell 48, 49, 50 or 51, and installs from here: it isn't on
 extensions.gnome.org. Whichever way you pick, **log out and back in**
 afterwards, because GNOME Shell only picks up new extensions when you log in.
 
@@ -113,6 +113,22 @@ project has tracked down (181 more skins, most of them still alive on the
 DeviantArt pages people posted them to years ago) is credited in
 [docs/credits.md](docs/credits.md), along with the honest explanation of why
 not every last one of them made it into the box.
+
+## Lyrics
+
+**Middle-click the widget** to show the lyrics, the way CoverGloobus did, and
+again to put them away. They come from the player, if it passes them on, or
+from a `.lrc` or `.txt` file with the same name beside the music file. A
+`.lrc` file follows the song line by line. Platter never looks anything up
+online.
+
+## Fonts
+
+Themes were designed around particular fonts. Platter brings four free ones
+with it (Bebas Neue, Open Sans, Raleway and Sansation), which covers what many
+themes ask for or comes close to it. Where a theme still wants something you
+don't have, the preferences say so, and [docs/fonts.md](docs/fonts.md) says
+where to get it.
 
 ## Make your own
 

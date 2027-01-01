@@ -23,7 +23,7 @@ const APP_IFACE = 'org.mpris.MediaPlayer2';
 const EMPTY_TRACK = {
     title: '', artist: '', album: '', genre: '', track: '', year: '',
     length: '', position: '', player: '', artUrl: '', status: 'Stopped',
-    lengthUs: 0, positionUs: 0, rating: 0, trackId: '',
+    lengthUs: 0, positionUs: 0, rating: 0, trackId: '', url: '', lyrics: '',
 };
 
 function formatTime(microseconds) {
@@ -55,6 +55,8 @@ function readMetadata(variant) {
     out.genre = str('xesam:genre');
     out.artUrl = str('mpris:artUrl');
     out.trackId = str('mpris:trackid');
+    out.url = str('xesam:url');
+    out.lyrics = str('xesam:asText');
 
     const number = key => {
         const value = meta[key];

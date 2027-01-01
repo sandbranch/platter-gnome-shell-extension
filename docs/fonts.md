@@ -1,5 +1,18 @@
 # Fonts
 
+Platter ships four typefaces, in `extension/fonts/`, each under the SIL Open
+Font License with its license beside it: **Bebas Neue**, **Open Sans**,
+**Raleway** and **Sansation**, all taken from
+[Google Fonts](https://github.com/google/fonts). They are loaded into GNOME
+Shell when Platter starts and are not installed on your system. They are used
+where a theme names them, and as the nearest free face for some fonts that
+cannot ship: Bebas Neue for Bebas and DIRT2 DEATH, and Open Sans for Droid
+Sans, Lucida Grande and Frutiger Linotype. Install the original and it is used
+instead. `extension/lib/fonts.js` has the list.
+
+The rest of this page is about the font files that came *inside* the old
+themes, which are a different matter.
+
 22 themes in the corpus bundle a font file. None of them travel with the ported
 bundle, and this is why: recorded once, with evidence, so it does not have to
 be argued again per theme.

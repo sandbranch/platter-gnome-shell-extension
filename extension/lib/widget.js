@@ -19,7 +19,14 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import * as Fonts from './fonts.js';
+import * as Lyrics from './lyrics.js';
 import * as Theme from './theme.js';
+
+/* Lines of lyrics shown at once, the current one in the middle. */
+const LYRICS_LINES = 7;
+const LYRICS_WIDTH = 360;
+const LYRICS_GAP = 8;
 
 function cssColour(hex) {
     if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{8}$/.test(hex))
@@ -33,7 +40,8 @@ function fontStyle(font, scale) {
         return '';
     const parts = [];
     if (font.family)
-        parts.push(`font-family: "${font.family}";`);
+        // One quoted string: St drops a list of separately quoted names.
+        parts.push(`font-family: "${Fonts.candidates(font.family).join(', ')}";`);
     if (font.size)
         parts.push(`font-size: ${font.size * scale}pt;`);
     if (font.weight === 'bold')
@@ -99,6 +107,7 @@ export const PlatterWidget = GObject.registerClass({
         this._seekbars = [];
         this._buttons = [];
         this._playing = false;
+        this._lyrics = null;
 
         for (const layer of theme.layers) {
             try {
@@ -405,6 +414,55 @@ export const PlatterWidget = GObject.registerClass({
         return cut === uri ? null : cut;
     }
 
+    /** Show these lyrics beside the widget, or `message` if there are none. */
+    showLyrics(lines, message) {
+        this.hideLyrics();
+        const panel = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'platter-lyrics',
+            width: LYRICS_WIDTH,
+        });
+        const labels = [];
+        for (let i = 0; i < (lines.length ? LYRICS_LINES : 1); i++) {
+            const label = new St.Label({style_class: 'platter-lyrics-line', text: message});
+            label.clutter_text.set_line_wrap(true);
+            panel.add_child(label);
+            labels.push(label);
+        }
+        this._lyrics = {panel, labels, lines};
+        this.add_child(panel);
+    }
+
+    hideLyrics() {
+        this._lyrics?.panel.destroy();
+        this._lyrics = null;
+    }
+
+    /** Put the lyrics under the widget, or over it where the monitor ends. */
+    placeLyrics(monitor) {
+        if (!this._lyrics)
+            return;
+        const {panel} = this._lyrics;
+        const [, height] = panel.get_preferred_height(LYRICS_WIDTH);
+        const below = this.y + this.height + LYRICS_GAP + height <= monitor.y + monitor.height;
+        const centered = this.x + (this.width - LYRICS_WIDTH) / 2;
+        const x = Math.max(monitor.x, Math.min(centered, monitor.x + monitor.width - LYRICS_WIDTH));
+        panel.set_position(Math.round(x - this.x),
+            Math.round(below ? this.height + LYRICS_GAP : -height - LYRICS_GAP));
+    }
+
+    _followLyrics(track, progress) {
+        const {labels, lines} = this._lyrics;
+        if (!lines.length)
+            return;
+        const current = Lyrics.currentLine(lines, track.positionUs, progress);
+        const middle = Math.floor(labels.length / 2);
+        labels.forEach((label, i) => {
+            label.set_text(lines[current + i - middle]?.text ?? '');
+            label.set_style_pseudo_class(i === middle ? 'selected' : '');
+        });
+    }
+
     /** Point the widget at a track. Called on every MPRIS change, which
      * while playing means every second, for the position. */
     update(track, progress) {
@@ -445,6 +503,9 @@ export const PlatterWidget = GObject.registerClass({
             const tint = art ? 'background-color: transparent;' : '';
             bin.set_style(`${art} ${tint} ${roundStyle(bin._round)}`);
         }
+
+        if (this._lyrics)
+            this._followLyrics(track, progress);
 
         // A bar being dragged shows where it will land, not where it is.
         for (const bar of this._seekbars) {

@@ -65,6 +65,11 @@
       <default>false</default>
       <summary>Hide entirely when nothing is playing</summary>
     </key>
+    <key name="show-lyrics" type="b">
+      <default>false</default>
+      <summary>Show the lyrics next to the widget</summary>
+      <description>Middle-clicking the widget switches this.</description>
+    </key>
     <key name="preferred-player" type="s">
       <default>""</default>
       <summary>Bus name suffix of the player to follow</summary>

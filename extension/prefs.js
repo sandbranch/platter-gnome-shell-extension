@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences, gettext as _, ngettext} from
     'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import * as Fonts from './lib/fonts.js';
 import * as Theme from './lib/theme.js';
 import * as Import from './prefs/import.js';
 import * as Port from './prefs/port.js';
@@ -19,11 +20,12 @@ export default class PlatterPreferences extends ExtensionPreferences {
         // Prefs run in their own process, which needs the bundled themes
         // registered as much as the Shell does.
         this._bundled = Theme.registerBundled(this.path);
+        Fonts.addBundled(this.path, window.get_pango_context().get_font_map());
         window.add(this._themePage(window, settings));
         window.add(this._placementPage(settings));
         window.connect('close-request', () => {
-            this._closed = true;
             this._preview = null;
+            this._fonts = null;
             this._themes = null;
         });
     }
@@ -54,6 +56,19 @@ export default class PlatterPreferences extends ExtensionPreferences {
             margin_bottom: 6,
         });
         group.add(this._preview);
+
+        this._fonts = new Adw.ActionRow({
+            title: _('Fonts'),
+            subtitle_lines: 0,
+            visible: false,
+        });
+        const fontHelp = new Gtk.LinkButton({
+            label: _('Where to get them'),
+            uri: `${this.metadata.url}/blob/main/docs/fonts.md`,
+            valign: Gtk.Align.CENTER,
+        });
+        this._fonts.add_suffix(fontHelp);
+        group.add(this._fonts);
 
         this._fillThemes(row, settings);
         row.connect('notify::selected', () => {
@@ -185,14 +200,14 @@ export default class PlatterPreferences extends ExtensionPreferences {
             status.set_subtitle(_('The import failed: %s').format(e.message));
             return;
         }
-        if (this._closed)
+        if (!this._preview)
             return;
         status.set_subtitle(summarise(result));
 
         if (!result.installed.length)
             return;
         await this._fillThemes(themeRow, settings);
-        if (this._closed)
+        if (!this._preview)
             return;
         // Switch to what was just imported: it is what the user came here for,
         // and a theme they cannot see the effect of is a theme they will assume
@@ -208,8 +223,6 @@ export default class PlatterPreferences extends ExtensionPreferences {
 
     /** The shipped preview for a theme, or nothing if it has none. */
     _showPreview(theme) {
-        if (!this._preview)
-            return;
         // Bundled themes carry only thumbnail.jpg. A theme converted or
         // copied in on this machine keeps its full-size screenshot or
         // preview, which is better to look at.
@@ -218,13 +231,34 @@ export default class PlatterPreferences extends ExtensionPreferences {
         if (file)
             this._preview.set_file(file);
         this._preview.set_visible(Boolean(file));
+        this._showFonts(theme.fonts);
+    }
+
+    /* The preview was made with the theme's own fonts, so say when the widget
+     * is going to look different for want of them. */
+    _showFonts(wanted) {
+        const installed = new Set(this._fonts.get_pango_context().list_families()
+            .map(family => family.get_name()));
+        const missing = wanted.filter(name => !installed.has(name)).map(name => {
+            const instead = Fonts.candidates(name).find(other => installed.has(other));
+            return instead
+                ? _('%s is not installed, so %s is used instead').format(name, instead)
+                : _('%s is not installed').format(name);
+        });
+        this._fonts.set_subtitle(missing.join('\n'));
+        this._fonts.set_visible(missing.length > 0);
+    }
+
+    _hidePreview() {
+        this._preview.set_visible(false);
+        this._fonts.set_visible(false);
     }
 
     async _fillThemes(row, settings) {
         const paths = Theme.searchPaths(this.path, settings.get_string('theme-path'),
             this._bundled);
         const themes = await Theme.listThemes(paths);
-        if (this._closed)
+        if (!this._preview)
             return;   // the window closed while themes were loading
         this._themes = themes;
 
@@ -251,8 +285,8 @@ export default class PlatterPreferences extends ExtensionPreferences {
 
         if (current >= 0)
             this._showPreview(this._themes[current]);
-        else if (this._preview)
-            this._preview.set_visible(false);
+        else
+            this._hidePreview();
     }
 
     /* ---- placement ------------------------------------------------------ */
@@ -311,6 +345,14 @@ export default class PlatterPreferences extends ExtensionPreferences {
         settings.bind('hide-when-stopped', hideStopped, 'active',
             Gio.SettingsBindFlags.DEFAULT);
         player.add(hideStopped);
+
+        const lyrics = new Adw.SwitchRow({
+            title: _('Show lyrics'),
+            subtitle: _('From the player, or a .lrc or .txt file beside the music. ' +
+                'Middle-click the widget to switch this.'),
+        });
+        settings.bind('show-lyrics', lyrics, 'active', Gio.SettingsBindFlags.DEFAULT);
+        player.add(lyrics);
 
         const showNoPlayer = new Adw.SwitchRow({
             title: _('Stay visible with no player running'),

@@ -17,7 +17,7 @@ SCHEMA   := schemas/org.gnome.shell.extensions.platter.gschema.xml
 # bundle: extensions.gnome.org's review only reaches files imported from
 # extension.js or prefs.js, and a file nothing in the shipped extension can
 # reach reads as unnecessary weight even though it is real, working code.
-EXTRA    := --extra-source=lib --extra-source=prefs --extra-source=themes.gresource
+EXTRA    := --extra-source=lib --extra-source=prefs --extra-source=fonts --extra-source=themes.gresource
 
 SOURCES  := $(shell find $(SOURCE) -type f -not -name '*.compiled')
 

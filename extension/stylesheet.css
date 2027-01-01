@@ -15,6 +15,23 @@
     background-color: rgba(255, 255, 255, 0.06);
 }
 
+.platter-lyrics {
+    background-color: rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    padding: 10px 14px;
+    spacing: 4px;
+}
+
+.platter-lyrics-line {
+    color: rgba(255, 255, 255, 0.55);
+    text-align: center;
+}
+
+.platter-lyrics-line:selected {
+    color: rgb(255, 255, 255);
+    font-weight: bold;
+}
+
 .platter-rating {
     spacing: 0;
 }

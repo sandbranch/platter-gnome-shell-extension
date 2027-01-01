@@ -37,6 +37,9 @@ jobs:
               .catch(e => { printerr('FAIL $f: ' + e); imports.system.exit(1); })"
           done
 
+      - name: Test the lyrics parser
+        run: gjs -m tests/lyrics.js
+
       - name: Convert and verify the bundled themes
         run: make check
 

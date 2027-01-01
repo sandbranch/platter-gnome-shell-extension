@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: platter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 21:34+0100\n"
+"POT-Creation-Date: 2027-01-01 19:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,185 +18,217 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: extension/prefs.js:30 extension/prefs.js:34 extension/prefs.js:41
+#: extension/extension.js:258
+msgid "No lyrics for this track"
+msgstr ""
+
+#: extension/prefs.js:35 extension/prefs.js:39 extension/prefs.js:46
 msgid "Theme"
 msgstr ""
 
-#: extension/prefs.js:35
+#: extension/prefs.js:40
 msgid ""
-"Themes are read from the extension, from ~/.local/share/platter/themes, and "
-"from an extra directory if you name one."
+"Themes are read from the extension, from ~/.local/share/platter/themes, "
+"from /usr/share/platter/themes, and from an extra directory if you name one."
 msgstr ""
 
-#: extension/prefs.js:67
+#: extension/prefs.js:61
+msgid "Fonts"
+msgstr ""
+
+#: extension/prefs.js:66
+msgid "Where to get them"
+msgstr ""
+
+#: extension/prefs.js:85
 msgid "Extra theme directory"
 msgstr ""
 
-#: extension/prefs.js:77
+#: extension/prefs.js:95
 msgid "Appearance"
 msgstr ""
 
-#: extension/prefs.js:79
+#: extension/prefs.js:97
 msgid "Scale"
 msgstr ""
 
-#: extension/prefs.js:81
+#: extension/prefs.js:99
 msgid "Opacity"
 msgstr ""
 
-#: extension/prefs.js:90
+#: extension/prefs.js:108
 msgid "Add a theme"
 msgstr ""
 
-#: extension/prefs.js:91
+#: extension/prefs.js:109
 msgid ""
 "Platter converts themes made for CoverGloobus and NowPlaying. Point it at "
 "the folder or the archive exactly as you downloaded it."
 msgstr ""
 
-#: extension/prefs.js:96
+#: extension/prefs.js:114
 msgid "Import a theme"
 msgstr ""
 
-#: extension/prefs.js:98
+#: extension/prefs.js:116
 msgid "Folder…"
 msgstr ""
 
-#: extension/prefs.js:101
+#: extension/prefs.js:119
 msgid "Archive…"
 msgstr ""
 
-#: extension/prefs.js:108
+#: extension/prefs.js:126
 msgid "Choose a theme folder"
 msgstr ""
 
-#: extension/prefs.js:123
+#: extension/prefs.js:141
 msgid ""
 "No archive tool is installed here. Unpack the theme yourself and import the "
 "folder."
 msgstr ""
 
-#: extension/prefs.js:127
+#: extension/prefs.js:145
 msgid "Theme archives"
 msgstr ""
 
-#: extension/prefs.js:135
+#: extension/prefs.js:153
 msgid "Choose a theme archive"
 msgstr ""
 
-#: extension/prefs.js:150
+#: extension/prefs.js:168
 msgid "Converted themes are kept in"
 msgstr ""
 
-#: extension/prefs.js:155
+#: extension/prefs.js:173
 msgid "Open this folder"
 msgstr ""
 
-#: extension/prefs.js:173
+#: extension/prefs.js:191
 msgid "Converting…"
 msgstr ""
 
-#: extension/prefs.js:182
+#: extension/prefs.js:200
 #, javascript-format
 msgid "The import failed: %s"
 msgstr ""
 
-#: extension/prefs.js:251
+#: extension/prefs.js:245
+#, javascript-format
+msgid "%s is not installed, so %s is used instead"
+msgstr ""
+
+#: extension/prefs.js:246
+#, javascript-format
+msgid "%s is not installed"
+msgstr ""
+
+#: extension/prefs.js:284
 msgid "No themes found"
 msgstr ""
 
-#: extension/prefs.js:263 extension/prefs.js:274
+#: extension/prefs.js:296 extension/prefs.js:307
 msgid "Placement"
 msgstr ""
 
-#: extension/prefs.js:267
+#: extension/prefs.js:300
 msgid "Where it sits"
 msgstr ""
 
-#: extension/prefs.js:268
+#: extension/prefs.js:301
 msgid ""
 "On the desktop it lives behind your windows, the way CoverGloobus did. "
 "Floating keeps it above everything."
 msgstr ""
 
-#: extension/prefs.js:276
+#: extension/prefs.js:309
 msgid "On the desktop"
 msgstr ""
 
-#: extension/prefs.js:276
+#: extension/prefs.js:309
 msgid "Floating above windows"
 msgstr ""
 
-#: extension/prefs.js:285
+#: extension/prefs.js:318
 msgid "Monitor"
 msgstr ""
 
-#: extension/prefs.js:287
+#: extension/prefs.js:320
 msgid "minus one follows the primary monitor"
 msgstr ""
 
-#: extension/prefs.js:289
+#: extension/prefs.js:322
 msgid "Left offset"
 msgstr ""
 
-#: extension/prefs.js:291
+#: extension/prefs.js:324
 msgid "Top offset"
 msgstr ""
 
-#: extension/prefs.js:295
+#: extension/prefs.js:328
 msgid "Lock in place"
 msgstr ""
 
-#: extension/prefs.js:295
+#: extension/prefs.js:328
 msgid "Stop the widget being dragged"
 msgstr ""
 
-#: extension/prefs.js:300
+#: extension/prefs.js:333
 msgid "Player"
 msgstr ""
 
-#: extension/prefs.js:303
+#: extension/prefs.js:336
 msgid "Preferred player"
 msgstr ""
 
-#: extension/prefs.js:310
+#: extension/prefs.js:343
 msgid "Hide when nothing is playing"
 msgstr ""
 
-#: extension/prefs.js:317
+#: extension/prefs.js:350
+msgid "Show lyrics"
+msgstr ""
+
+#: extension/prefs.js:351
+msgid ""
+"From the player, or a .lrc or .txt file beside the music. Middle-click the "
+"widget to switch this."
+msgstr ""
+
+#: extension/prefs.js:358
 msgid "Stay visible with no player running"
 msgstr ""
 
-#: extension/prefs.js:318
+#: extension/prefs.js:359
 msgid "Useful while designing a theme"
 msgstr ""
 
-#: extension/prefs.js:341
+#: extension/prefs.js:382
 #, javascript-format
 msgid "Installed %s"
 msgstr ""
 
-#: extension/prefs.js:343
+#: extension/prefs.js:384
 #, javascript-format
 msgid "Installed %d theme"
 msgid_plural "Installed %d themes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:349
+#: extension/prefs.js:390
 #, javascript-format
 msgid "%d converted with losses, see port.json"
 msgid_plural "%d converted with losses, see port.json"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:353
+#: extension/prefs.js:394
 #, javascript-format
 msgid "%d could not be converted"
 msgid_plural "%d could not be converted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:356
+#: extension/prefs.js:397
 msgid "Nothing to import"
 msgstr ""
